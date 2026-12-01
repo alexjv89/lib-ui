@@ -42,6 +42,11 @@ This package is part of the **FinOpsBricks** monorepo (`/Users/alex/ec2code/fino
   per `engineering-standards/architecture/analytics/umami-product-analytics.md`.
   Plain-JS parts are tested with `npm run test:unit` (`tests/umami/`).
 
+### Docs (`./docs`, server-only)
+- `createDocs(docs_path)` (`getDocBySlug`, `getAllDocs`, `getNavigation`), `extractHeadings`,
+  `buildLlmsTxt`, `docsSections`: the docs engine and `/llms.txt` builder every app with docs
+  uses through its `src/lib/docs.js`. Tested with `npm run test:unit` (`tests/docs/`).
+
 ### Hooks
 - `useIsMobile()` - Mobile breakpoint hook
 

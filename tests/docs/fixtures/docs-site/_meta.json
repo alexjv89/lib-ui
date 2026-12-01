@@ -1,0 +1,4 @@
+[
+  { "slug": [], "title": "Home" },
+  { "title": "API", "children": [{ "slug": ["api", "index"], "title": "API Overview" }] }
+]

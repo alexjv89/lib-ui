@@ -15,6 +15,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.11.0] - 2026-12-01
+
+The docs engine and the `/llms.txt` builder, until now copied into every app's
+`src/lib/docs.js` and `src/lib/llms.js`, move here so a fix reaches every app as a bump.
+
+### Added
+- **`@fob/lib-ui/docs`** (server-only: it reads the file system):
+  - `createDocs(docs_path)` returns `getDocBySlug`, `getAllDocs` and `getNavigation` over one
+    folder of `.mdx` pages. The folder is an argument; apps bind it once in `src/lib/docs.js`
+    to `path.join(process.cwd(), 'content/docs')`.
+  - `getDocBySlug` serves a section home (`api/index.mdx`) at `['api']`, the slug `getAllDocs`
+    lists it at, as well as at `['api', 'index']`.
+  - `extractHeadings(content)` for the table of contents.
+  - `buildLlmsTxt(site, sections, related)` and `docsSections(site_url, navigation, docs)`
+    for `/llms.txt` and `/docs/md/sitemap`; `docsSections` takes the navigation and docs as
+    arguments instead of reading them.
+  - Types `LlmsSite`, `LlmsLink`, `LlmsSection`.
+- `gray-matter` dependency.
+
 ## [0.10.1] - 2026-11-26
 
 ### Fixed

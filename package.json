@@ -1,7 +1,7 @@
 {
   "name": "@fob/lib-ui",
   "type": "module",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "description": "Shared UI component library for Fobrix applications",
   "main": "src/index.js",
   "module": "src/index.js",
@@ -10,6 +10,7 @@
     "./package.json": "./package.json",
     "./umami": "./src/umami/index.js",
     "./umami/server": "./src/umami/server.js",
+    "./docs": "./src/docs/index.js",
     "./primitives/*": "./src/primitives/*.jsx",
     "./primitives/data-table/*": "./src/primitives/data-table/*.jsx",
     "./components/*": "./src/components/*.jsx",
@@ -28,7 +29,7 @@
     "storybook:test": "test-storybook --verbose --junit",
     "storybook:test:ci": "concurrently -k -s first -n \"SB,TEST\" -c \"magenta,blue\" \"npm run storybook:build && npm run storybook:serve\" \"wait-on tcp:6006 && npm run storybook:test\"",
     "test:components": "npm run storybook:test:ci",
-    "test:unit": "node --test tests/umami/*.test.js"
+    "test:unit": "node --test tests/umami/*.test.js tests/docs/*.test.js"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
@@ -66,6 +67,7 @@
     "cronstrue": "^2.50.0",
     "date-fns": "^4.1.0",
     "framer-motion": "^12.0.0",
+    "gray-matter": "^4.0.3",
     "lucide-react": "^0.523.0",
     "next-themes": "^0.4.6",
     "prop-types": "^15.8.1",

@@ -1,6 +1,6 @@
 # One Docs Module in lib-ui Instead of 17 Copies
 
-## Status: NOT STARTED
+## Status: IN PROGRESS (~20%)
 ## Priority: P3: the copies have already drifted; 11 apps still carry a docs 404 fixed in 4, and nobody is hitting it today
 ## Bet: none
 
@@ -37,14 +37,16 @@ Out of scope:
 
 ## Implementation Phases
 
-### Phase 1: Module in lib-ui ❌
-- [ ] Read the `docs.js` variants once more and take the union that's still needed (the index fallback, `slugify` if a docs page uses it)
-- [ ] Add `src/docs/` (`docs.js`, `llms.js`, `index.js`), the `./docs` export and `gray-matter`; `// @ts-check` and JSDoc
-- [ ] Move the template's unit tests and fixture in; tests green
-- [ ] CHANGELOG, version `0.11.0`, tag
+### Phase 1: Module in lib-ui ✅
+- [x] Read the `docs.js` variants: the 15 template-shaped copies differ only by the index fallback and a comment. finopsbricks.com adds `slugify` and `getReadingOrder`; assemblyline.sh and internalops.ai are a different engine (`getDoc`, `docPath`, `docAsMarkdown`), handled in Phase 4
+- [x] Add `src/docs/` (`docs.js`, `llms.js`, `index.js`), the `./docs` export and `gray-matter`; `// @ts-check` and JSDoc. Shape: `createDocs(docs_path)` returns the three file-reading functions; `extractHeadings`, `buildLlmsTxt` and `docsSections(site_url, navigation, docs)` are pure
+- [x] Port the template's unit tests to `node --test` (`tests/docs/`, fixture `tests/docs/fixtures/docs-site`); 40/40 unit tests green
+- [x] CHANGELOG, version `0.11.0`, tag
 
 ### Phase 2: app-template ❌
 - [ ] Bump `@fob/lib-ui`; `src/lib/docs.js` becomes the `docs_path` binding; delete `src/lib/llms.js` and the moved tests
+- [ ] The two routes import `buildLlmsTxt`, `docsSections` from `@fob/lib-ui/docs` and pass `getNavigation()`, `getAllDocs()`; `site.js` types from `@fob/lib-ui/docs`
+- [ ] `jest.config.js`: add `@fob/lib-ui` to `transformIgnorePatterns`, or jest can't parse its ES modules (tally already does)
 - [ ] Route test still green; CI green
 
 ### Phase 3: Apps that already install lib-ui ❌
