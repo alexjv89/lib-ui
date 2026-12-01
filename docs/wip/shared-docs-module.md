@@ -68,7 +68,7 @@ Same change as Phase 2, scripted. Jest, typecheck and lint green in each; CI and
 ### Phase 4: One engine for every app 🔄
 **Decision (Alex, 2026-12-01): (a).** All 16 apps run the lib-ui engine (the template's model: `_meta.json` sidebar, any depth, groups free of folders), with the best of the assemblyline.sh engine added. Not the other way round: the API-heavy apps have 16 sidebar groups that mix folders, 63 folders without `index.mdx` and 3-level nesting, which the folder-and-`order` model can't express without a content migration of ~400 pages.
 
-- [x] lib-ui `0.12.0`: `docPath`/`docMarkdownPath` (one URL per page; a trailing `index` dropped), `readingOrder`/`getReadingOrder`, `docAsMarkdown` (mirrors start with `# <title>`), `.md` pages, `pagesMissingFromNavigation`, `slugify`; `getDocBySlug` stays inside the docs folder
+- [x] lib-ui `0.12.0`–`0.12.1`: `docPath`/`docMarkdownPath` (one URL per page; a trailing `index` dropped), `readingOrder`/`getReadingOrder`, `docAsMarkdown` (mirrors start with `# <title>`; `<Callout>` becomes a blockquote, as mdm did), `.md` pages, `pagesMissingFromNavigation`, `slugify`; `getDocBySlug` stays inside the docs folder
 - [ ] app-template: bump; mirror route returns `docAsMarkdown(doc)`; route test requires `pagesMissingFromNavigation` to be empty
 - [ ] The 12 Phase 3 apps: bump; mirror route returns `docAsMarkdown(doc)`. No missing-pages test where the sidebar has known gaps (orchestrators, statements: Alex, 2026-12-01, leave those gaps)
 - [ ] finopsbricks.com: install lib-ui; `src/lib/docs.js` binds `createDocs`; `slugify` and `getReadingOrder` come from lib-ui

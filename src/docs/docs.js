@@ -180,12 +180,16 @@ export function docMarkdownPath(slug) {
 }
 
 /**
- * A doc as standalone markdown for its mirror: the body, starting with `# <title>`.
+ * A doc as standalone markdown for its mirror: the body, starting with `# <title>`, with each
+ * `<Callout title="…">` turned into a blockquote led by its title, so agents get plain Markdown.
  * @param {Pick<Doc, 'frontmatter' | 'content'>} doc
  * @returns {string}
  */
 export function docAsMarkdown(doc) {
-  const body = doc.content.trimStart();
+  const body = doc.content.trimStart().replace(/<Callout([^>]*)>\s*([\s\S]*?)\s*<\/Callout>/g, (_, attrs, text) => {
+    const title = attrs.match(/title="([^"]*)"/)?.[1];
+    return `> ${title ? `**${title}:** ` : ''}${text.split('\n').join('\n> ')}`;
+  });
   return body.startsWith('# ') ? body : `# ${doc.frontmatter.title}\n\n${body}`;
 }
 

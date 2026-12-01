@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.12.1] - 2026-12-01
+
+### Changed
+- `docAsMarkdown` turns each `<Callout title="…">` into a blockquote led by its title, as
+  mdm.finopsbricks.com's mirror route did, so every app's mirrors are plain Markdown.
+
 ## [0.12.0] - 2026-12-01
 
 `@fob/lib-ui/docs` takes the best of the assemblyline.sh docs engine, so every app can run

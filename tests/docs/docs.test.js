@@ -112,6 +112,14 @@ describe('docAsMarkdown', () => {
     assert.equal(docAsMarkdown({ frontmatter: { title: 'Guide' }, content: '\nA page\n' }), '# Guide\n\nA page\n');
   });
 
+  it('turns a Callout into a blockquote led by its title', () => {
+    const content = 'Intro\n\n<Callout type="warning" title="Beta">\n  Line one\nLine two\n</Callout>\n\n<Callout>No title</Callout>\n';
+    assert.equal(
+      docAsMarkdown({ frontmatter: { title: 'Guide' }, content }),
+      '# Guide\n\nIntro\n\n> **Beta:** Line one\n> Line two\n\n> No title\n',
+    );
+  });
+
   it('keeps a body that already starts with a heading', () => {
     assert.equal(docAsMarkdown({ frontmatter: { title: 'Guide' }, content: '\n# Getting Started\n\nA page\n' }), '# Getting Started\n\nA page\n');
   });
