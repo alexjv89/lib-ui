@@ -1,6 +1,6 @@
 # One Docs Module in lib-ui Instead of 17 Copies
 
-## Status: IN PROGRESS (~20%)
+## Status: IN PROGRESS (~80%)
 ## Priority: P3: the copies have already drifted; 11 apps still carry a docs 404 fixed in 4, and nobody is hitting it today
 ## Bet: none
 
@@ -43,27 +43,27 @@ Out of scope:
 - [x] Port the template's unit tests to `node --test` (`tests/docs/`, fixture `tests/docs/fixtures/docs-site`); 40/40 unit tests green
 - [x] CHANGELOG, version `0.11.0`, tag
 
-### Phase 2: app-template ❌
-- [ ] Bump `@fob/lib-ui`; `src/lib/docs.js` becomes the `docs_path` binding; delete `src/lib/llms.js` and the moved tests
-- [ ] The two routes import `buildLlmsTxt`, `docsSections` from `@fob/lib-ui/docs` and pass `getNavigation()`, `getAllDocs()`; `site.js` types from `@fob/lib-ui/docs`
-- [ ] `jest.config.js`: add `@fob/lib-ui` to `transformIgnorePatterns`, or jest can't parse its ES modules (tally already does)
-- [ ] Route test still green; CI green
+### Phase 2: app-template ✅ (`e2b9ada`)
+- [x] Bump `@fob/lib-ui`; `src/lib/docs.js` becomes the `docs_path` binding; delete `src/lib/llms.js` and the moved tests
+- [x] The two routes import `buildLlmsTxt`, `docsSections` from `@fob/lib-ui/docs` and pass `getNavigation()`, `getAllDocs()`; `site.js` types from `@fob/lib-ui/docs`
+- [x] `jest.config.js`: add `@fob/lib-ui` to `transformIgnorePatterns`, or jest can't parse its ES modules (tally already does)
+- [x] Route test still green; CI green (77 tests, `next build` passes)
 
-### Phase 3: Apps that already install lib-ui ❌
-Same change as Phase 2. Several are on older lib-ui versions, so read lib-ui's CHANGELOG between theirs and `0.11.0`:
-- [ ] mdm.finopsbricks.com (`v0.10.0`)
-- [ ] mail.finopsbricks.com
-- [ ] documents.finopsbricks.com
-- [ ] ledger.finopsbricks.com
-- [ ] orchestrator.finopsbricks.com
-- [ ] snapshots.finopsbricks.com
-- [ ] statements.finopsbricks.com (`v0.10.0`)
-- [ ] tally.finopsbricks.com (`v0.9.3`)
-- [ ] txn.finopsbricks.com
-- [ ] vendors.finopsbricks.com (`v0.10.0`)
-- [ ] orchestrator.assemblyline.sh
-- [ ] timelog
-- [ ] tne.internalops.ai
+### Phase 3: Apps that already install lib-ui ✅
+Same change as Phase 2, scripted. Jest, typecheck and lint green in each; CI and deploy green; production `/llms.txt` byte-identical to before:
+- [x] mdm.finopsbricks.com (from `v0.10.0`) `7118af7`
+- [x] mail.finopsbricks.com `20206d7`
+- [x] documents.finopsbricks.com `09e04df`
+- [x] ledger.finopsbricks.com `bafd360`
+- [x] orchestrator.finopsbricks.com `07f21120`
+- [x] snapshots.finopsbricks.com `21d1ae7`
+- [x] statements.finopsbricks.com (from `v0.10.0`) `1e7ecc14`
+- [x] txn.finopsbricks.com `79e40137`
+- [x] vendors.finopsbricks.com (from `v0.10.0`) `2999d29`
+- [x] orchestrator.assemblyline.sh `6bb74e5a`
+- [x] timelog `b5ea773`
+- [x] tne.internalops.ai `71735cd`
+- [ ] tally.finopsbricks.com: blocked. It's on `v0.9.3` and still imports `@fob/lib-ui/amplitude`, which `0.10.0` removed, so the bump needs its Umami migration first
 
 ### Phase 4: Apps without lib-ui ❌
 finopsbricks.com, assemblyline.sh and internalops.ai don't install lib-ui; assemblyline.sh and internalops.ai also build sections without a sidebar. Decide per app: install lib-ui for `./docs` (and keep their own `docsSections` if the shared one can't take a flat list), or leave the copy and list it under Known Limitations.
@@ -71,8 +71,8 @@ finopsbricks.com, assemblyline.sh and internalops.ai don't install lib-ui; assem
 - [ ] Changes made
 
 ### Phase 5: Ship and verify ❌
-- [ ] Ship each changed app (CI, deploy, production smoke check)
-- [ ] Run the `/llms.txt` **Check** (`alex/marketing-standards` `discoverability/llms-txt.md`) on every production domain: first lines name the product, every link `200`, link count equals doc pages
+- [x] Ship each changed app (CI, deploy, production smoke check): the 12 Phase 3 apps
+- [x] Run the `/llms.txt` **Check** (`alex/marketing-standards` `discoverability/llms-txt.md`) on every production domain: first lines name the product, every link `200`, link count equals doc pages (12 Phase 3 domains pass)
 - [ ] Point `discoverability/llms-txt.md` and `markdown-mirrors.md` in marketing-standards at the lib-ui module as the reference
 
 ## Known Limitations
