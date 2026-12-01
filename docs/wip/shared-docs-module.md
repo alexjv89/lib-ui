@@ -1,0 +1,86 @@
+# One Docs Module in lib-ui Instead of 17 Copies
+
+## Status: NOT STARTED
+## Priority: P3: the copies have already drifted; 11 apps still carry a docs 404 fixed in 4, and nobody is hitting it today
+## Bet: none
+
+Move the docs engine (`src/lib/docs.js`) and the `/llms.txt` builder (`src/lib/llms.js`) out of the apps and into lib-ui as a server-only `@fob/lib-ui/docs` export. Apps keep their content, `site.js`, the thin routes and the route tests, and they import the logic. A fix then reaches every app as a version bump, not as 17 hand-copied edits.
+
+---
+
+## Problem Statement
+
+Every app with docs has its own copy of two files from `finopsbricks/apps/app-template`:
+
+| File | What it does | Copies | Variants |
+|---|---|---|---|
+| `src/lib/docs.js` | `getDocBySlug`, `getAllDocs`, `getNavigation`, `extractHeadings` over `content/docs` | 17 | 7 |
+| `src/lib/llms.js` | `buildLlmsTxt`, `docsSections` for `/llms.txt` and `/docs/md/sitemap` | 17 | 2 (the second is the no-sidebar `docsSections` in assemblyline.sh and internalops.ai) |
+
+`docs.js` has already drifted. On 2026-12-01 both orchestrators served 404 for `api/endpoints/tags`: `getAllDocs()` lists `tags/index.mdx` at the slug `tags`, but `getDocBySlug(['…', 'tags'])` only looked for `tags.mdx`. statements.finopsbricks.com had fixed this already, by itself. The fix is now in app-template (`a107f30`), statements and both orchestrators, but not in the 11 other copies (mdm, mail, documents, ledger, snapshots, tally, txn, vendors, timelog, tne.internalops.ai, finopsbricks.com). None of those 11 has a nested `index.mdx` today, so it's latent: the first section home any of them adds will 404 from `/docs`, `/docs/md` and `/llms.txt`.
+
+The other variants are small: a different comment, `// @ts-check` and `node:` imports (assemblyline.sh, internalops.ai), and an exported `slugify` (finopsbricks.com). `llms.js` hasn't drifted yet, but it's copied the same way. It was moved to one pattern in `alex/marketing-standards` WIP `llms-txt-one-pattern` (done 2026-12-01), which deferred this step until the copies diverged.
+
+## Proposed Solution
+
+**Home: lib-ui, as a subpath export** (`./docs`), the way `./umami/server` ships server-only code. 14 of the 17 apps already install `@fob/lib-ui`, so most apps get no new dependency. lib-ui gains `gray-matter` as a dependency.
+
+**API: the docs folder is an argument** ([No Ambient Configuration](https://github.com/alexjv89/engineering-standards/blob/main/principles/no-ambient-configuration.md)). Today `docs.js` reads `process.cwd()` at load. The module takes `docs_path` instead, and each app passes `path.join(process.cwd(), 'content/docs')` from one place, `src/lib/docs.js`, which shrinks to that one line plus re-exports. The exact shape (`createDocs(docs_path)` returning the four functions, or `docs_path` as a first argument) is decided in Phase 1 against the call sites.
+
+**What stays in each app:** `content/docs/` and `_meta.json`, `src/lib/site.js`, the routes (`src/app/llms.txt/route.js`, `docs/md/[...slug]/route.js`, `docs/md/sitemap/route.js`, the docs pages), and `tests/app/llmsTxt.test.js`. The route test is the one that checks the app's own content: every link resolves, and the count equals the doc pages.
+
+**What moves to lib-ui:** the logic, its unit tests (`tests/lib/llms.test.js`, `tests/lib/docs.test.js` with the `tests/fixtures/docs-site` fixture), and the JSDoc types.
+
+Out of scope:
+- The docs page components (`src/app/docs/**/page.jsx`, layout, TOC): also copied, but no drift has been seen in them yet.
+- `/llms-full.txt`.
+
+## Implementation Phases
+
+### Phase 1: Module in lib-ui ❌
+- [ ] Read the `docs.js` variants once more and take the union that's still needed (the index fallback, `slugify` if a docs page uses it)
+- [ ] Add `src/docs/` (`docs.js`, `llms.js`, `index.js`), the `./docs` export and `gray-matter`; `// @ts-check` and JSDoc
+- [ ] Move the template's unit tests and fixture in; tests green
+- [ ] CHANGELOG, version `0.11.0`, tag
+
+### Phase 2: app-template ❌
+- [ ] Bump `@fob/lib-ui`; `src/lib/docs.js` becomes the `docs_path` binding; delete `src/lib/llms.js` and the moved tests
+- [ ] Route test still green; CI green
+
+### Phase 3: Apps that already install lib-ui ❌
+Same change as Phase 2. Several are on older lib-ui versions, so read lib-ui's CHANGELOG between theirs and `0.11.0`:
+- [ ] mdm.finopsbricks.com (`v0.10.0`)
+- [ ] mail.finopsbricks.com
+- [ ] documents.finopsbricks.com
+- [ ] ledger.finopsbricks.com
+- [ ] orchestrator.finopsbricks.com
+- [ ] snapshots.finopsbricks.com
+- [ ] statements.finopsbricks.com (`v0.10.0`)
+- [ ] tally.finopsbricks.com (`v0.9.3`)
+- [ ] txn.finopsbricks.com
+- [ ] vendors.finopsbricks.com (`v0.10.0`)
+- [ ] orchestrator.assemblyline.sh
+- [ ] timelog
+- [ ] tne.internalops.ai
+
+### Phase 4: Apps without lib-ui ❌
+finopsbricks.com, assemblyline.sh and internalops.ai don't install lib-ui; assemblyline.sh and internalops.ai also build sections without a sidebar. Decide per app: install lib-ui for `./docs` (and keep their own `docsSections` if the shared one can't take a flat list), or leave the copy and list it under Known Limitations.
+- [ ] Decision recorded here
+- [ ] Changes made
+
+### Phase 5: Ship and verify ❌
+- [ ] Ship each changed app (CI, deploy, production smoke check)
+- [ ] Run the `/llms.txt` **Check** (`alex/marketing-standards` `discoverability/llms-txt.md`) on every production domain: first lines name the product, every link `200`, link count equals doc pages
+- [ ] Point `discoverability/llms-txt.md` and `markdown-mirrors.md` in marketing-standards at the lib-ui module as the reference
+
+## Known Limitations
+
+- An app that pins an old lib-ui tag keeps the old docs logic until it bumps. The drift moves from "edited copies" to "unbumped versions", which is visible in `package.json`.
+
+## Related Files
+
+- `finopsbricks/apps/app-template/src/lib/docs.js`, `src/lib/llms.js`: the current reference copies
+- `finopsbricks/apps/app-template/tests/lib/docs.test.js`, `tests/lib/llms.test.js`, `tests/fixtures/docs-site/`: unit tests that move here
+- `finopsbricks/apps/app-template/tests/app/llmsTxt.test.js`: route test that stays in each app
+- `src/umami/server.js` and the `./umami/server` export: the precedent for server-only code in lib-ui
+- `alex/marketing-standards/discoverability/llms-txt.md`: the standard that names the reference implementation
