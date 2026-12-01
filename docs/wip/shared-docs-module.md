@@ -1,6 +1,6 @@
 # One Docs Module in lib-ui Instead of 17 Copies
 
-## Status: IN PROGRESS (~60%)
+## Status: BLOCKED - 15 of 16 apps done and verified; tally.finopsbricks.com waits on its Amplitude → Umami migration
 ## Priority: P3: the copies have already drifted; 11 apps still carry a docs 404 fixed in 4, and nobody is hitting it today
 ## Bet: none
 
@@ -65,32 +65,37 @@ Same change as Phase 2, scripted. Jest, typecheck and lint green in each; CI and
 - [x] tne.internalops.ai `71735cd`
 - [ ] tally.finopsbricks.com: blocked. It's on `v0.9.3` and still imports `@fob/lib-ui/amplitude`, which `0.10.0` removed, so the bump needs its Umami migration first
 
-### Phase 4: One engine for every app 🔄
+### Phase 4: One engine for every app ⚠️ (tally blocked)
 **Decision (Alex, 2026-12-01): (a).** All 16 apps run the lib-ui engine (the template's model: `_meta.json` sidebar, any depth, groups free of folders), with the best of the assemblyline.sh engine added. Not the other way round: the API-heavy apps have 16 sidebar groups that mix folders, 63 folders without `index.mdx` and 3-level nesting, which the folder-and-`order` model can't express without a content migration of ~400 pages.
 
 - [x] lib-ui `0.12.0`–`0.12.1`: `docPath`/`docMarkdownPath` (one URL per page; a trailing `index` dropped), `readingOrder`/`getReadingOrder`, `docAsMarkdown` (mirrors start with `# <title>`; `<Callout>` becomes a blockquote, as mdm did), `.md` pages, `pagesMissingFromNavigation`, `slugify`; `getDocBySlug` stays inside the docs folder
-- [ ] app-template: bump; mirror route returns `docAsMarkdown(doc)`; route test requires `pagesMissingFromNavigation` to be empty
-- [ ] The 12 Phase 3 apps: bump; mirror route returns `docAsMarkdown(doc)`. No missing-pages test where the sidebar has known gaps (orchestrators, statements: Alex, 2026-12-01, leave those gaps)
-- [ ] finopsbricks.com: install lib-ui; `src/lib/docs.js` binds `createDocs`; `slugify` and `getReadingOrder` come from lib-ui
-- [ ] assemblyline.sh: install lib-ui; add `content/docs/_meta.json` from today's section order; pages, nav, mirror, sitemap and llms routes on lib-ui; URLs unchanged; prev/next kept
-- [ ] internalops.ai: same as assemblyline.sh
-- [ ] tally.finopsbricks.com: blocked on its Amplitude → Umami migration (it's on lib-ui `v0.9.3`; `0.10.0` removed `./amplitude`)
+- [x] app-template: bump; mirror route returns `docAsMarkdown(doc)`; route test requires `pagesMissingFromNavigation` to be empty `e29db30`
+- [x] The 12 Phase 3 apps: bump; mirror route returns `docAsMarkdown(doc)` (mdm's own title and Callout code removed). No missing-pages test where the sidebar has known gaps (orchestrators, statements: Alex, 2026-12-01, leave those gaps)
+- [x] finopsbricks.com: install lib-ui (`transpilePackages`); `src/lib/docs.js` binds `createDocs`; `slugify` and `getReadingOrder` come from lib-ui; route test checks every link resolves `d0543d7`
+- [x] assemblyline.sh: install lib-ui; `content/docs/_meta.json` generated from the old section order; pages, nav, mirror, sitemap and llms routes on lib-ui. Built before and after: all 45 pages and 45 mirrors identical (build ids aside); `/llms.txt` heads the top-level pages `## Overview` (was `## Docs`). Content tests kept, plus every page in `_meta.json` `706811b`
+- [x] internalops.ai: same as assemblyline.sh (flat, keeps its `[slug]` routes); pages and mirrors identical before and after `76d9da1`
+- [ ] tally.finopsbricks.com: blocked on its Amplitude → Umami migration (it's on lib-ui `v0.9.3`; `0.10.0` removed `./amplitude`). Then it's the Phase 3 change plus the mirror route, and its `src/lib/docs.js`/`llms.js` copies go
 
 Proposal, not in this WIP: previous/next links on the docs pages of the template-based apps (`getReadingOrder` makes the data available; finopsbricks.com and assemblyline.sh already show them). It's a visible UI change, so it goes to the `ux-designer`.
 
-### Phase 5: Ship and verify ❌
-- [x] Ship each changed app (CI, deploy, production smoke check): the 12 Phase 3 apps
-- [x] Run the `/llms.txt` **Check** (`alex/marketing-standards` `discoverability/llms-txt.md`) on every production domain: first lines name the product, every link `200`, link count equals doc pages (12 Phase 3 domains pass)
-- [ ] Point `discoverability/llms-txt.md` and `markdown-mirrors.md` in marketing-standards at the lib-ui module as the reference
+### Phase 5: Ship and verify ✅ (for the 15 apps)
+- [x] Ship each changed app (CI, deploy, production smoke check): all 15; CI and deploy green for every commit
+- [x] Run the `/llms.txt` **Check** (`alex/marketing-standards` `discoverability/llms-txt.md`) on every production domain: first lines name the product, every link `200`, link count equals doc pages (all 16 domains pass)
+- [x] Mirrors compared with a snapshot taken before the rollout: all 425 return `200`; 377 changed, each only by the intended `docAsMarkdown` change (leading blank line, title, Callout), none otherwise
+- [x] Point `discoverability/llms-txt.md` and `markdown-mirrors.md` in marketing-standards at the lib-ui module as the reference (`f89e696`)
 
 ## Known Limitations
 
 - An app that pins an old lib-ui tag keeps the old docs logic until it bumps. The drift moves from "edited copies" to "unbumped versions", which is visible in `package.json`.
+- Mirrors still carry `<Video>` (15) and `<Screenshot>` (5) tags, in finopsbricks.com and a few apps. Proposal: convert them in `docAsMarkdown` as Callouts are, once someone decides what an agent should get for a video.
+- In assemblyline.sh and internalops.ai the frontmatter `order` no longer sets the sidebar (`_meta.json` does); it only sorts pages missing from `_meta.json`, which their tests forbid.
+- Proposal: previous/next links on the template-based apps' docs pages (above), for the `ux-designer`.
 
 ## Related Files
 
-- `finopsbricks/apps/app-template/src/lib/docs.js`, `src/lib/llms.js`: the current reference copies
-- `finopsbricks/apps/app-template/tests/lib/docs.test.js`, `tests/lib/llms.test.js`, `tests/fixtures/docs-site/`: unit tests that move here
+- `src/docs/` (`docs.js`, `llms.js`, `index.js`) and `tests/docs/`: the shared module and its tests
+- `finopsbricks/apps/app-template/src/lib/docs.js`: the one-line binding every app copies
 - `finopsbricks/apps/app-template/tests/app/llmsTxt.test.js`: route test that stays in each app
+- `assemblyline/apps/assemblyline.sh/tests/docs.test.js`: content checks for a docs site without a jest route test
 - `src/umami/server.js` and the `./umami/server` export: the precedent for server-only code in lib-ui
 - `alex/marketing-standards/discoverability/llms-txt.md`: the standard that names the reference implementation
