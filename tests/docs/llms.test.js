@@ -97,7 +97,7 @@ describe('docsSections', () => {
     const [api] = docsSections(SITE.url, navigation, docs);
 
     // Assert
-    assert.deepEqual(api.links, [{ title: 'Accounts', url: 'https://acme.example.com/docs/md/api/accounts/index', description: 'Account endpoints' }]);
+    assert.deepEqual(api.links, [{ title: 'Accounts', url: 'https://acme.example.com/docs/md/api/accounts', description: 'Account endpoints' }]);
   });
 
   it('lists doc pages missing from the navigation under Other pages', () => {

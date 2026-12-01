@@ -15,6 +15,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.12.0] - 2026-12-01
+
+`@fob/lib-ui/docs` takes the best of the assemblyline.sh docs engine, so every app can run
+on this one.
+
+### Added
+- `docPath(slug)` and `docMarkdownPath(slug)`: one place that turns a slug into its page and
+  mirror URL. A trailing `index` is dropped, so a section home has one URL.
+- `readingOrder(navigation)` and `getReadingOrder()` from `createDocs`: the sidebar pages in
+  order, for previous/next links.
+- `docAsMarkdown(doc)`: a mirror body that always starts with `# <title>`.
+- `pagesMissingFromNavigation(navigation, docs)`: for an app test that keeps `_meta.json`
+  complete.
+- `slugify(text)`: the anchor id for a heading; `extractHeadings` uses it and ignores backticks.
+- `.md` pages are read as well as `.mdx`.
+
+### Changed
+- `docsSections` links a section home at its folder (`/docs/md/api/tags`, was
+  `/docs/md/api/tags/index` when `_meta.json` named the index). Both URLs serve the page.
+
+### Fixed
+- `getDocBySlug` finds nothing for a slug that resolves outside the docs folder (`..`).
+
 ## [0.11.0] - 2026-12-01
 
 The docs engine and the `/llms.txt` builder, until now copied into every app's

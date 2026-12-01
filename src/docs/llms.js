@@ -1,4 +1,5 @@
 // @ts-check
+import { docMarkdownPath } from './docs.js';
 
 /**
  * @typedef {Object} LlmsLink
@@ -77,8 +78,7 @@ export function docsSections(site_url, navigation, docs) {
   const link = (item) => {
     const slug = item.slug ?? [];
     listed.add(key(slug));
-    const path = slug.length ? slug.join('/') : 'index';
-    return { title: item.title, url: `${site_url}/docs/md/${path}`, description: descriptions.get(key(slug)) };
+    return { title: item.title, url: `${site_url}${docMarkdownPath(slug)}`, description: descriptions.get(key(slug)) };
   };
 
   /** @param {NavItem} group @returns {LlmsSection} */

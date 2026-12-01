@@ -1,6 +1,6 @@
 # One Docs Module in lib-ui Instead of 17 Copies
 
-## Status: IN PROGRESS (~80%)
+## Status: IN PROGRESS (~60%)
 ## Priority: P3: the copies have already drifted; 11 apps still carry a docs 404 fixed in 4, and nobody is hitting it today
 ## Bet: none
 
@@ -65,10 +65,18 @@ Same change as Phase 2, scripted. Jest, typecheck and lint green in each; CI and
 - [x] tne.internalops.ai `71735cd`
 - [ ] tally.finopsbricks.com: blocked. It's on `v0.9.3` and still imports `@fob/lib-ui/amplitude`, which `0.10.0` removed, so the bump needs its Umami migration first
 
-### Phase 4: Apps without lib-ui ❌
-finopsbricks.com, assemblyline.sh and internalops.ai don't install lib-ui; assemblyline.sh and internalops.ai also build sections without a sidebar. Decide per app: install lib-ui for `./docs` (and keep their own `docsSections` if the shared one can't take a flat list), or leave the copy and list it under Known Limitations.
-- [ ] Decision recorded here
-- [ ] Changes made
+### Phase 4: One engine for every app 🔄
+**Decision (Alex, 2026-12-01): (a).** All 16 apps run the lib-ui engine (the template's model: `_meta.json` sidebar, any depth, groups free of folders), with the best of the assemblyline.sh engine added. Not the other way round: the API-heavy apps have 16 sidebar groups that mix folders, 63 folders without `index.mdx` and 3-level nesting, which the folder-and-`order` model can't express without a content migration of ~400 pages.
+
+- [x] lib-ui `0.12.0`: `docPath`/`docMarkdownPath` (one URL per page; a trailing `index` dropped), `readingOrder`/`getReadingOrder`, `docAsMarkdown` (mirrors start with `# <title>`), `.md` pages, `pagesMissingFromNavigation`, `slugify`; `getDocBySlug` stays inside the docs folder
+- [ ] app-template: bump; mirror route returns `docAsMarkdown(doc)`; route test requires `pagesMissingFromNavigation` to be empty
+- [ ] The 12 Phase 3 apps: bump; mirror route returns `docAsMarkdown(doc)`. No missing-pages test where the sidebar has known gaps (orchestrators, statements: Alex, 2026-12-01, leave those gaps)
+- [ ] finopsbricks.com: install lib-ui; `src/lib/docs.js` binds `createDocs`; `slugify` and `getReadingOrder` come from lib-ui
+- [ ] assemblyline.sh: install lib-ui; add `content/docs/_meta.json` from today's section order; pages, nav, mirror, sitemap and llms routes on lib-ui; URLs unchanged; prev/next kept
+- [ ] internalops.ai: same as assemblyline.sh
+- [ ] tally.finopsbricks.com: blocked on its Amplitude → Umami migration (it's on lib-ui `v0.9.3`; `0.10.0` removed `./amplitude`)
+
+Proposal, not in this WIP: previous/next links on the docs pages of the template-based apps (`getReadingOrder` makes the data available; finopsbricks.com and assemblyline.sh already show them). It's a visible UI change, so it goes to the `ux-designer`.
 
 ### Phase 5: Ship and verify ❌
 - [x] Ship each changed app (CI, deploy, production smoke check): the 12 Phase 3 apps
