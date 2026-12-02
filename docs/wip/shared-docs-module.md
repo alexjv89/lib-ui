@@ -1,6 +1,6 @@
 # One Docs Module in lib-ui Instead of 17 Copies
 
-## Status: BLOCKED - 15 of 16 apps done and verified; tally.finopsbricks.com waits on its Amplitude → Umami migration
+## Status: DONE - all 16 apps on `@fob/lib-ui/docs`, verified in production
 ## Priority: P3: the copies have already drifted; 11 apps still carry a docs 404 fixed in 4, and nobody is hitting it today
 ## Bet: none
 
@@ -63,9 +63,9 @@ Same change as Phase 2, scripted. Jest, typecheck and lint green in each; CI and
 - [x] orchestrator.assemblyline.sh `6bb74e5a`
 - [x] timelog `b5ea773`
 - [x] tne.internalops.ai `71735cd`
-- [ ] tally.finopsbricks.com: blocked. It's on `v0.9.3` and still imports `@fob/lib-ui/amplitude`, which `0.10.0` removed, so the bump needs its Umami migration first
+- [x] tally.finopsbricks.com (from `v0.9.3`, after its Umami migration, Phase 4) `d2863f2`
 
-### Phase 4: One engine for every app ⚠️ (tally blocked)
+### Phase 4: One engine for every app ✅
 **Decision (Alex, 2026-12-01): (a).** All 16 apps run the lib-ui engine (the template's model: `_meta.json` sidebar, any depth, groups free of folders), with the best of the assemblyline.sh engine added. Not the other way round: the API-heavy apps have 16 sidebar groups that mix folders, 63 folders without `index.mdx` and 3-level nesting, which the folder-and-`order` model can't express without a content migration of ~400 pages.
 
 - [x] lib-ui `0.12.0`–`0.12.1`: `docPath`/`docMarkdownPath` (one URL per page; a trailing `index` dropped), `readingOrder`/`getReadingOrder`, `docAsMarkdown` (mirrors start with `# <title>`; `<Callout>` becomes a blockquote, as mdm did), `.md` pages, `pagesMissingFromNavigation`, `slugify`; `getDocBySlug` stays inside the docs folder
@@ -74,12 +74,12 @@ Same change as Phase 2, scripted. Jest, typecheck and lint green in each; CI and
 - [x] finopsbricks.com: install lib-ui (`transpilePackages`); `src/lib/docs.js` binds `createDocs`; `slugify` and `getReadingOrder` come from lib-ui; route test checks every link resolves `d0543d7`
 - [x] assemblyline.sh: install lib-ui; `content/docs/_meta.json` generated from the old section order; pages, nav, mirror, sitemap and llms routes on lib-ui. Built before and after: all 45 pages and 45 mirrors identical (build ids aside); `/llms.txt` heads the top-level pages `## Overview` (was `## Docs`). Content tests kept, plus every page in `_meta.json` `706811b`
 - [x] internalops.ai: same as assemblyline.sh (flat, keeps its `[slug]` routes); pages and mirrors identical before and after `76d9da1`
-- [ ] tally.finopsbricks.com: blocked on its Amplitude → Umami migration (it's on lib-ui `v0.9.3`; `0.10.0` removed `./amplitude`). Then it's the Phase 3 change plus the mirror route, and its `src/lib/docs.js`/`llms.js` copies go
+- [x] tally.finopsbricks.com: Umami website and env (devops `a690350`); Amplitude out, `UmamiAnalytics`/`UmamiIdentify`, lib-ui `v0.12.2` (`09fef07`), which collapses a Tally GUID (UUID plus `-<8 hex>`) to one `[id]` (`f1bb386`); then the Phase 3 change plus the mirror route (`d2863f2`). `/llms.txt` byte-identical; mirrors lose only their leading blank line
 
 Proposal, not in this WIP: previous/next links on the docs pages of the template-based apps (`getReadingOrder` makes the data available; finopsbricks.com and assemblyline.sh already show them). It's a visible UI change, so it goes to the `ux-designer`.
 
-### Phase 5: Ship and verify ✅ (for the 15 apps)
-- [x] Ship each changed app (CI, deploy, production smoke check): all 15; CI and deploy green for every commit
+### Phase 5: Ship and verify ✅
+- [x] Ship each changed app (CI, deploy, production smoke check): all 16; CI and deploy green for every commit. tally: smoke OK (iPhone WebKit, desktop Chromium, signed in), Umami records its pageviews with id-free paths
 - [x] Run the `/llms.txt` **Check** (`alex/marketing-standards` `discoverability/llms-txt.md`) on every production domain: first lines name the product, every link `200`, link count equals doc pages (all 16 domains pass)
 - [x] Mirrors compared with a snapshot taken before the rollout: all 425 return `200`; 377 changed, each only by the intended `docAsMarkdown` change (leading blank line, title, Callout), none otherwise
 - [x] Point `discoverability/llms-txt.md` and `markdown-mirrors.md` in marketing-standards at the lib-ui module as the reference (`f89e696`)
