@@ -57,6 +57,13 @@ describe('umamiBeforeSend()', () => {
     assert.equal(send('/x?ref=550e8400-e29b-41d4-a716-446655440000').url, '/x?ref=[id]');
   });
 
+  it('collapses a Tally GUID (a UUID plus -<8 hex>) whole', () => {
+    assert.equal(
+      send('/orgs/o1/vouchers/2f0a3e4b-1c2d-4e5f-8a9b-0c1d2e3f4a5b-00001f3c').url,
+      '/orgs/[id]/vouchers/[id]',
+    );
+  });
+
   it('anonymizes a full-URL referrer and leaves an external one alone', () => {
     assert.equal(
       send('/pricing', 'https://statements.finopsbricks.com/orgs/o1/accounts/a1').referrer,

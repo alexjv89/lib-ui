@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.12.2] - 2026-12-02
+
+### Fixed
+- `umamiBeforeSend` collapses a Tally GUID (a UUID plus `-<8 hex>`, the master id) to one
+  `[id]`. Before, tally.finopsbricks.com's `/orgs/<o_id>/vouchers/<guid>` and the other detail
+  pages would have sent `/[id]-00001f3c`, a per-record suffix.
+
 ## [0.12.1] - 2026-12-01
 
 ### Changed

@@ -4,7 +4,8 @@
  * Umami `data-before-send` handler. Rewrites the `url` and `referrer` of every
  * payload so record ids never reach the analytics store and pages group by
  * route: `/orgs/<anything>` and statements' 12-character ids
- * (`/accounts/<id>`, `/statements/<id>`, …) become `[id]`, as do every UUID,
+ * (`/accounts/<id>`, `/statements/<id>`, …) become `[id]`, as do every UUID
+ * (with a Tally GUID's `-<8 hex>` suffix),
  * every numeric path segment and every nanoid-shaped segment (12–24 of
  * `[A-Za-z0-9_-]` with a digit and a letter). Content slugs
  * (`/convert/hdfc-bank`) are left alone.
@@ -26,7 +27,8 @@ export function umamiBeforeSend(type, payload) {
         '/$1/[id]',
       )
       .replace(
-        /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/g,
+        // A Tally GUID is a UUID plus `-<8 hex>` (the master id): one id, not `[id]-0000002a`.
+        /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?:-[0-9a-fA-F]{8})?/g,
         '[id]',
       )
       .replace(/\/\d+(?=[/?#]|$)/g, '/[id]')
