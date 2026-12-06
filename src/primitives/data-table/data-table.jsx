@@ -79,6 +79,10 @@ function sortableColumnIds(columns = [], table_enable_sorting) {
 function ColumnResizeHandle({ header, table, tableRef }) {
   const [isHovering, setIsHovering] = React.useState(false)
   const isActive = isHovering || header.column.getIsResizing()
+  // The hit area straddles the border to the next column (-right-1). The last
+  // column has no next column: there it would stick out past the scroll box
+  // and give a table that fits a 4 px sideways scroll, so it stays inside.
+  const is_last = header.index === header.headerGroup.headers.length - 1
 
   const handleAutoFit = () => {
     const tableEl = tableRef.current
@@ -143,7 +147,7 @@ function ColumnResizeHandle({ header, table, tableRef }) {
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
       onKeyDown={handleKeyDown}
-      className="absolute -right-1 top-0 h-full w-3 cursor-col-resize select-none touch-none z-30 focus-visible:outline-none"
+      className={cn("absolute top-0 h-full w-3 cursor-col-resize select-none touch-none z-30 focus-visible:outline-none", is_last ? "right-0" : "-right-1")}
     >
       <span
         className="absolute left-1/2 -translate-x-1/2 w-px rounded-full transition-colors"
