@@ -15,6 +15,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.12.3] - 2026-12-06
+
+### Fixed
+- `DataTable`: the last column's resize handle stays inside its header cell. Its hit area
+  straddled the column's right border like every other handle, so it stuck 4 px out of the
+  table's scroll box: a table whose columns fit got a 4 px sideways scroll and a grey
+  scrollbar along its bottom edge at every width. The other columns' handles still straddle
+  the border between two columns. Stories in `data-table-overflow.stories.js` check no
+  overflow at 1440, 1280, 1024 and 744, that a too-wide table still scrolls, and that the
+  last column still resizes.
+
 ## [0.12.2] - 2026-12-02
 
 ### Fixed
