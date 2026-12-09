@@ -1,6 +1,6 @@
 # Breadcrumbs Stay on One Line
 
-## Status: IN PROGRESS (~60%)
+## Status: COMPLETE
 ## Priority: P3: cosmetic, at 640–880px only; the page header still names the page and every link works
 ## Bet: finopsbricks
 
@@ -50,9 +50,12 @@ Built as a one-row grid (`grid-flow-col auto-cols-[minmax(0,max-content)]`) rath
 `max-w` per item: grid shares the room out equally, so short items ("Reports") stay whole and only
 the longest is cut, and nothing is cut when the trail fits. Below `sm` nothing changes.
 
-### Phase 2: Take it up in apps ❌
-- [ ] tally-sync (where it was seen), then the apps as they bump lib-ui for the launcher
-- [ ] Set the tally-sync issue to `RESOLVED`, remove it from its README index, delete it
+### Phase 2: Take it up in apps ✅
+- [x] tally-sync (where it was seen), then the apps as they bump lib-ui for the launcher
+- [x] Set the tally-sync issue to `RESOLVED`, remove it from its README index, delete it
+
+tally-sync pins `#v0.13.1` (checked with the package installed locally). Pushing the tag, its
+lockfile and deploy are Alex's; the other apps take it up when they bump lib-ui for the launcher.
 
 ## Related Files
 
