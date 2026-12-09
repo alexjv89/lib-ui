@@ -9,12 +9,12 @@ import { useIsMobile } from '../hooks/use-mobile';
 import { cn } from '../lib/utils';
 
 /**
- * @typedef {{ slug: string, name: string, url?: string, description?: string, status?: 'beta' | 'soon' }} LauncherApp
+ * @typedef {{ slug: string, name: string, url?: string, description?: string, status?: 'beta' | 'soon', enabled?: boolean }} LauncherApp
  */
 
-// Each console's app list, kept for the session once it loads. A failed load isn't kept, so
-// opening the launcher again retries.
-const apps_by_console = new Map();
+// Each list (a console's, or an org's on that console), kept for the session once it loads. A
+// failed load isn't kept, so opening the launcher again retries.
+const apps_by_url = new Map();
 
 /**
  * @param {string} name
@@ -78,8 +78,9 @@ function AppGrid({ apps, currentApp, orgId }) {
  * @returns {React.JSX.Element}
  */
 function LauncherBody({ state, consoleUrl, currentApp, orgId }) {
-  const active_apps = state.apps?.filter((app) => !app.status) ?? [];
-  const experimental_apps = state.apps?.filter((app) => app.status === 'beta') ?? [];
+  const shown_apps = state.apps?.filter((app) => app.enabled !== false) ?? [];
+  const active_apps = shown_apps.filter((app) => !app.status);
+  const experimental_apps = shown_apps.filter((app) => app.status === 'beta');
   const experimental_id = React.useId();
   return (
     <>
@@ -125,10 +126,12 @@ function LauncherBody({ state, consoleUrl, currentApp, orgId }) {
 
 /**
  * A grid button for the right end of the top bar that opens the apps on this domain: a popover
- * from `sm` (640px) up, a bottom sheet on phones. The list comes from `${consoleUrl}/api/v1/apps`,
- * fetched when the launcher first opens and kept in memory for the session. Apps without a status
- * are listed first, "beta" apps under Experimental, and "soon" apps are hidden. Tiles open the app
- * in a new tab, in the same org when `orgId` is set.
+ * from `sm` (640px) up, a bottom sheet on phones. With `orgId` the list is that org's,
+ * `${consoleUrl}/api/v1/orgs/${orgId}/apps` (signed in, credentials sent), and apps the org's admin
+ * switched off are left out; without it, it's `${consoleUrl}/api/v1/apps`. It's fetched when the
+ * launcher first opens and kept in memory for the session. Apps without a status are listed
+ * first, "beta" apps under Experimental, and "soon" apps are hidden. Tiles open the app in a new
+ * tab, in the same org when `orgId` is set.
  * @param {{
  *   consoleUrl: string,
  *   currentApp?: string,
@@ -141,8 +144,11 @@ function LauncherBody({ state, consoleUrl, currentApp, orgId }) {
 export default function AppLauncher({ consoleUrl, currentApp, orgId, title = 'Apps' }) {
   const is_mobile = useIsMobile();
   const [open, setOpen] = React.useState(false);
+  const apps_url = orgId
+    ? `${consoleUrl}/api/v1/orgs/${encodeURIComponent(orgId)}/apps`
+    : `${consoleUrl}/api/v1/apps`;
   const [state, setState] = React.useState(() => {
-    const cached = apps_by_console.get(consoleUrl);
+    const cached = apps_by_url.get(apps_url);
     return cached ? { status: 'loaded', apps: cached } : { status: 'loading' };
   });
   const title_id = React.useId();
@@ -151,13 +157,13 @@ export default function AppLauncher({ consoleUrl, currentApp, orgId, title = 'Ap
     if (!open || state.status === 'loaded') return;
     let cancelled = false;
     setState({ status: 'loading' });
-    fetch(`${consoleUrl}/api/v1/apps`, { credentials: 'omit' })
+    fetch(apps_url, { credentials: orgId ? 'include' : 'omit' })
       .then((response) => {
-        if (!response.ok) throw new Error(`GET /api/v1/apps: ${response.status}`);
+        if (!response.ok) throw new Error(`GET ${apps_url}: ${response.status}`);
         return response.json();
       })
       .then(({ data }) => {
-        apps_by_console.set(consoleUrl, data);
+        apps_by_url.set(apps_url, data);
         if (!cancelled) setState({ status: 'loaded', apps: data });
       })
       .catch(() => {
@@ -167,7 +173,7 @@ export default function AppLauncher({ consoleUrl, currentApp, orgId, title = 'Ap
       cancelled = true;
     };
     // Not on state: a loaded list stays; a failed load retries when the launcher opens again.
-  }, [open, consoleUrl]);
+  }, [open, apps_url]);
 
   const trigger = (
     <Button variant="ghost" size="icon" className="rounded-full" aria-label={title}>

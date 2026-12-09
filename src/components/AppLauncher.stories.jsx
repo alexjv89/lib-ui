@@ -47,8 +47,9 @@ const TRAIL = [
 const PHONE = { viewport: { value: 'iphone13', isRotated: false } };
 
 /**
- * Replaces `fetch` for one story. Answers `GET <consoleUrl>/api/v1/apps` without credentials, as
- * the console does; any other request is a 404.
+ * Replaces `fetch` for one story, as the console answers: `GET <consoleUrl>/api/v1/apps` without
+ * credentials, and `GET <consoleUrl>/api/v1/orgs/<org>/apps` with them (the signed-in user's
+ * org). Any other request is a 404.
  * @param {string} console_url
  * @param {{ apps?: object[], status?: number, pending?: boolean }} options
  */
@@ -57,7 +58,10 @@ function mockAppsApi(console_url, { apps = [], status = 200, pending = false }) 
     const original_fetch = globalThis.fetch;
     globalThis.fetch = async (url, init) => {
       if (pending) return new Promise(() => {});
-      if (url !== `${console_url}/api/v1/apps` || init?.credentials !== 'omit') {
+      const is_public_list = url === `${console_url}/api/v1/apps` && init?.credentials === 'omit';
+      const is_org_list =
+        url.startsWith(`${console_url}/api/v1/orgs/`) && url.endsWith('/apps') && init?.credentials === 'include';
+      if (!is_public_list && !is_org_list) {
         return new Response('Not found', { status: 404 });
       }
       if (status !== 200) return new Response('Server error', { status });
@@ -140,6 +144,27 @@ export const OpenWithCurrentApp = {
     await expect(panel.queryByText('TRACES India')).toBeNull();
     await expect(panel.getByRole('link', { name: /All apps and organisations in Console/ })).toHaveAttribute('href', FOB_CONSOLE);
     await expect(dialog.getBoundingClientRect().width).toBeLessThanOrEqual(344);
+  },
+};
+
+/**
+ * USER JOURNEY STORY 2b: The org's admin switched Ledger and Assistant off in Console, so the
+ * launcher leaves them out (the org's own list, read with the user's session).
+ */
+export const SomeAppsOffForTheOrg = {
+  args: { consoleUrl: 'https://console-org.finopsbricks.com' },
+  beforeEach: mockAppsApi('https://console-org.finopsbricks.com', {
+    apps: FOB_APPS.filter((app) => app.status !== 'soon').map((app) => ({
+      ...app,
+      enabled: !['ledger', 'assistant'].includes(app.slug),
+    })),
+  }),
+  play: async ({ canvasElement }) => {
+    const dialog = await openLauncher(canvasElement);
+    const panel = within(dialog);
+    await expect(await panel.findByRole('link', { name: /Statements/ })).toBeVisible();
+    await expect(panel.queryByRole('link', { name: /Ledger/ })).toBeNull();
+    await expect(panel.queryByRole('region', { name: 'Experimental' })).toBeNull();
   },
 };
 

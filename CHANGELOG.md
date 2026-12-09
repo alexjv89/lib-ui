@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 ### Changed
+- `AppLauncher` with `orgId` lists that org's apps: it reads `${consoleUrl}/api/v1/orgs/<orgId>/apps`
+  with the user's session (credentials sent) and leaves out apps the org's admin switched off in
+  Console. Without `orgId` it reads the public `/api/v1/apps` as before. Needs a Console that
+  serves the org endpoint (console.finopsbricks.com from this release; console.internalops.ai not yet).
 
 ### Fixed
 
