@@ -4,7 +4,9 @@
 
 import { within, expect } from 'storybook/test';
 import AppBreadcrumbs from './AppBreadcrumbs';
-import { SidebarProvider } from '../primitives/sidebar';
+import AppLauncher from './AppLauncher';
+import { AppHeaderActionsProvider } from './AppHeaderActions';
+import { SidebarInset, SidebarProvider } from '../primitives/sidebar';
 
 const meta = {
   title: 'components/AppBreadcrumbs',
@@ -162,4 +164,88 @@ export const AtSmDeepInApp = {
     await expect(canvas.getByRole('link', { name: 'Mail' })).toBeVisible();
     await expect(canvas.getByTestId('breadcrumb-parent')).not.toBeVisible();
   },
+};
+
+const LONG_NAME = 'CITARA PLEX PRIVATE LIMITED - (from 1-Apr-25) - (from 1-Apr-26)';
+
+// As tally-sync's balance sheet names a company whose name carries its periods.
+const LONG_NAME_TRAIL = [
+  { text: 'Companies', href: '/companies' },
+  { text: LONG_NAME, href: '/companies/c1' },
+  { text: 'Reports', href: '/companies/c1/reports' },
+  { text: 'Balance sheet' },
+];
+
+/**
+ * Renders the bar as an app wires it: in `SidebarInset`, inside `AppHeaderActionsProvider`, with the app launcher in
+ * the actions slot unless `with_actions` is false.
+ * @param {{ with_actions?: boolean }} args
+ */
+function renderInTopBar({ with_actions = true }) {
+  const actions = with_actions
+    ? <AppLauncher consoleUrl="https://console.finopsbricks.com" currentApp="tally" orgId="c1" title="FinOpsBricks apps" />
+    : null;
+  return (
+    <SidebarInset>
+      <AppHeaderActionsProvider actions={actions}>
+        <AppBreadcrumbs breadcrumbs={LONG_NAME_TRAIL} />
+      </AppHeaderActionsProvider>
+    </SidebarInset>
+  );
+}
+
+/**
+ * The trail is one line inside the 48px bar, the long middle item is cut short with its full name
+ * in `title`, the current page is whole, and the launcher keeps its 36px at the right end.
+ * @param {HTMLElement} canvas_element
+ */
+async function expectOneLineTrail(canvas_element) {
+  const canvas = within(canvas_element);
+  const bar = canvas_element.querySelector('header').getBoundingClientRect();
+  const list = canvas_element.querySelector('[data-slot="breadcrumb-list"]').getBoundingClientRect();
+  await expect(bar.height).toBe(48);
+  await expect(list.height).toBeLessThanOrEqual(bar.height);
+  await expect(list.top).toBeGreaterThanOrEqual(bar.top);
+  await expect(canvas.getByRole('link', { name: LONG_NAME })).toHaveAttribute('title', LONG_NAME);
+  const page = canvas.getByText('Balance sheet');
+  await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
+  await expect(page.getBoundingClientRect().right).toBeLessThanOrEqual(bar.right);
+  const launcher = canvas.queryByRole('button', { name: 'FinOpsBricks apps' });
+  if (launcher) {
+    await expect(launcher.getBoundingClientRect().width).toBe(36);
+    await expect(launcher.getBoundingClientRect().left).toBeGreaterThanOrEqual(page.getBoundingClientRect().right);
+  }
+  await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+}
+
+/**
+ * USER JOURNEY STORY 10: Half a laptop screen (744), a company with a long name, the launcher in the
+ * bar — the trail stays on one line, the company name is cut short, the current page is whole.
+ */
+export const LongNameWithActionsAt744 = {
+  render: renderInTopBar,
+  globals: { viewport: { value: 'half_laptop', isRotated: false } },
+  play: async ({ canvasElement }) => {
+    await expectOneLineTrail(canvasElement);
+    const name = within(canvasElement).getByRole('link', { name: LONG_NAME });
+    await expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
+  },
+};
+
+/**
+ * USER JOURNEY STORY 11: A small laptop (1024), the same trail and launcher — one line.
+ */
+export const LongNameWithActionsAt1024 = {
+  render: renderInTopBar,
+  globals: { viewport: { value: 'laptop', isRotated: false } },
+  play: async ({ canvasElement }) => expectOneLineTrail(canvasElement),
+};
+
+/**
+ * USER JOURNEY STORY 12: The same trail in an app without the launcher — one line.
+ */
+export const LongNameWithoutActions = {
+  render: () => renderInTopBar({ with_actions: false }),
+  globals: { viewport: { value: 'half_laptop', isRotated: false } },
+  play: async ({ canvasElement }) => expectOneLineTrail(canvasElement),
 };

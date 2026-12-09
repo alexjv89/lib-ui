@@ -1,6 +1,6 @@
 # Breadcrumbs Stay on One Line
 
-## Status: NOT STARTED
+## Status: IN PROGRESS (~60%)
 ## Priority: P3: cosmetic, at 640–880px only; the page header still names the page and every link works
 ## Bet: finopsbricks
 
@@ -38,13 +38,17 @@ Below 640px it's fine: the bar shows one link back to the parent.
 
 ## Implementation Phases
 
-### Phase 1: Fix in lib-ui ❌
-- [ ] Before screenshots at 640, 744, 880 and 1024, with and without the launcher, using a long
+### Phase 1: Fix in lib-ui ✅
+- [x] Before screenshots at 640, 744, 880 and 1024, with and without the launcher, using a long
       middle item (the Citara name)
-- [ ] Change `AppBreadcrumbs` (and `AdminHeader`, which has the same bar)
-- [ ] Regression stories: a long middle item at 744 and 1024, with the actions slot filled
-- [ ] After screenshots; light and dark
-- [ ] Release (patch), CHANGELOG
+- [x] Change `AppBreadcrumbs` (and `AdminHeader`, which has the same bar)
+- [x] Regression stories: a long middle item at 744 and 1024, with the actions slot filled
+- [x] After screenshots; light and dark
+- [x] Release (patch), CHANGELOG
+
+Built as a one-row grid (`grid-flow-col auto-cols-[minmax(0,max-content)]`) rather than a
+`max-w` per item: grid shares the room out equally, so short items ("Reports") stay whole and only
+the longest is cut, and nothing is cut when the trail fits. Below `sm` nothing changes.
 
 ### Phase 2: Take it up in apps ❌
 - [ ] tally-sync (where it was seen), then the apps as they bump lib-ui for the launcher

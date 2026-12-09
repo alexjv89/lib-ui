@@ -15,6 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.13.1] - 2026-12-09
+
+### Fixed
+- `AppBreadcrumbs` and `AdminHeader`: the trail stays on one line from `sm` (640px) up. A long
+  item (e.g. a company name that carries its periods) wrapped the trail onto a second line inside
+  the 48px bar, and the top line was cut off; the launcher in the actions slot left it even less
+  room. The trail is now a one-row grid whose items get equal shares of the room: short
+  items stay whole and the longest one is cut short with an ellipsis, its full text in `title`.
+  The current page stays whole unless even an equal share is too small for it. The actions slot
+  keeps its size. Phones are unchanged. Stories at 744 and 1024 with the launcher in the bar
+  check the trail is one line and the current page is whole.
+
 ## [0.13.0] - 2026-12-09
 
 ### Added
