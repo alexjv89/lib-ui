@@ -26,8 +26,8 @@ problems:
 
 ## Proposed Solution (draft)
 
-- The trigger goes in lib-ui's top-bar action slot (`AppHeaderActions`, built in
-  `app-launcher.md`, Phase 3).
+- The trigger goes in lib-ui's top-bar action slot (`AppHeaderActionsProvider`, lib-ui 0.13.0;
+  every app's org layout already passes the app launcher there, so add the button beside it).
 - lib-ui gives the signed-in shell (`AppLayout`) a right column that is resizable and remembers
   whether it's open. On phones it becomes a full-screen sheet.
 - The column hosts the existing iframe and its postMessage context handshake, unchanged.
@@ -35,7 +35,7 @@ problems:
 ## Implementation Phases
 
 ### Phase 1: Decide ❌
-- [ ] Depends on the header action slot from `app-launcher.md`
+- [x] The header action slot is live in every app (lib-ui 0.13.2, 2026-12-09)
 - [ ] Open questions: whether it stays open across navigation and across apps; its width;
       whether it's lib-ui generic (`RightPanel`) or assistant-specific
 
