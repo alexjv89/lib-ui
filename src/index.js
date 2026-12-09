@@ -69,7 +69,7 @@ export { default as CustomTab } from './components/CustomTab';
 export { default as TableOrCards } from './components/TableOrCards';
 export { default as GoogleIcon } from './components/GoogleIcon';
 export { default as AppBreadcrumbs } from './components/AppBreadcrumbs';
-export { AppHeaderActionsProvider } from './components/AppHeaderActions';
+export { AppHeaderActionsProvider, AppHeaderActionsSlot } from './components/AppHeaderActions';
 export { default as AppLauncher } from './components/AppLauncher';
 export { default as ExportConfirmDialog } from './components/ExportConfirmDialog';
 export { ProgressProvider } from './components/ProgressProvider';

@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.13.2] - 2026-12-09
+
+### Added
+- `AppHeaderActionsSlot` is exported, for an app whose top bar is its own component rather than
+  `AppBreadcrumbs` or `AdminHeader` (statements): it renders the provider's actions.
+
 ## [0.13.1] - 2026-12-09
 
 ### Fixed

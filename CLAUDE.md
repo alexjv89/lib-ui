@@ -38,13 +38,14 @@ This package is part of the **FinOpsBricks** monorepo (`/Users/alex/ec2code/fino
 - `AppBreadcrumbs`, `AdminHeader`: the sticky breadcrumb bar every signed-in page renders.
 - `AppHeaderActionsProvider` (`actions` node): wrap an app's signed-in layout once and both bars
   render `actions` at their right end. Without a provider the bars are unchanged.
+- `AppHeaderActionsSlot`: the provider's actions, for an app's own top bar component.
 - `AppLauncher` (`consoleUrl`, `currentApp`, `orgId`, `title`): the grid button for that slot.
   Fetches `${consoleUrl}/api/v1/apps` on first open (kept for the session), opens a popover from
   `sm` up and a bottom sheet on phones; tiles open `<url>/orgs/<orgId>` in a new tab.
 
   ```jsx
   <AppHeaderActionsProvider
-    actions={<AppLauncher consoleUrl={process.env.NEXT_PUBLIC_CONSOLE_URL} currentApp="ledger" orgId={o_id} title="FinOpsBricks apps" />}
+    actions={<AppLauncher consoleUrl={process.env.NEXT_PUBLIC_AUTH_SERVICE_URL} currentApp="ledger" orgId={o_id} title="FinOpsBricks apps" />}
   >
     {children}
   </AppHeaderActionsProvider>
