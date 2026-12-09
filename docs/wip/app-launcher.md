@@ -1,6 +1,6 @@
 # App Launcher in the Top Bar
 
-## Status: IN PROGRESS (~50%)
+## Status: IN PROGRESS (~65%)
 ## Priority: P3: you can switch apps today only by going back to Console home; it's slower, but nothing is broken
 ## Bet: finopsbricks
 
@@ -127,14 +127,14 @@ lets them land without a code change.
 - [x] Alex reviewed the mockup and answered the open questions (see Decisions)
 - [x] App list comes from the Console API (option B)
 
-### Phase 2: Console serves the app list 🔄
+### Phase 2: Console serves the app list ✅
 - [x] `console.finopsbricks.com`: `GET /api/v1/apps` from `src/components/home/apps.js` (each app
       has `slug` and `url`; `status` kept). Public: `Access-Control-Allow-Origin: *`, no
       credentials, `Cache-Control: public, max-age=300` (`ed69b92`)
 - [x] Console home reads the same module (cards build `${url}/orgs`; no change in behaviour)
 - [x] Route tests (`src/__tests__/api/routes/apps.test.js`)
 - [x] Same change in `console.internalops.ai` (`35c52ce`; its home cards still link to the app root)
-- [ ] Both pushed; CI, deploy and production smoke green
+- [x] Both pushed; CI and deploy green; `/api/v1/apps` checked in production on both domains (2026-12-09). Signed-in home pages not smoke-checked: no saved session
 
 ### Phase 3: lib-ui component (→ `ux-designer`) 🔄
 - [x] `AppHeaderActionsProvider` + right-side slot in `AppBreadcrumbs` (also `AdminHeader`,
@@ -148,11 +148,19 @@ lets them land without a code change.
 - [x] CHANGELOG and `package.json` 0.13.0
 - [ ] Real-iPhone check of the bottom sheet (fixed to the screen's bottom edge; emulation
       can't show Safari's toolbar or the home indicator)
-- [ ] Release lib-ui 0.13.0 (push and tag)
+- [x] Release lib-ui 0.13.0 (push and tag). 0.13.1 followed: breadcrumbs stay on one line
 
-### Phase 4: Roll out ❌
+### Phase 4: Roll out 🔄
+- [x] Pilot: ledger (`23a77fe`, lib-ui 0.13.0), live 2026-12-09. Its first deploy failed (server
+      `npm ci` killed, out of memory, exit 137), which left the old process on the new build: ledger
+      was down until the deploy was re-run. A re-run fixed it; nothing in the change caused it
+- [ ] Signed-in smoke of ledger with the launcher open (needs `save-session.mjs` for finopsbricks)
+- [ ] Alex reviews the pilot before the rest
 - [ ] app-template first (new apps get it for free)
-- [ ] Each app: bump lib-ui, wrap the signed-in layout in the provider. Apps on v0.9.x/v0.10.x
+- [ ] Each app: `npm install @fob/lib-ui@github:finopsbricks/lib-ui#v0.13.1` (editing package.json alone
+      leaves the lockfile on the old commit), wrap the signed-in layout in the provider with the app's
+      Console URL var (`NEXT_PUBLIC_AUTH_SERVICE_URL` in ledger). Watch the deploy: an out-of-memory
+      `npm ci` on the server takes the app down until re-run. Apps on v0.9.x/v0.10.x
       may hit other changes from the bump, so check each one's CHANGELOG range
 - [ ] statements: it has its own `AppBreadcrumbs` copy (`src/components/AppBreadcrumbs.jsx`),
       so move it to lib-ui's or add the slot there
