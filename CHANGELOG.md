@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+
+### Changed
+
+### Fixed
+
+### Removed
+
+## [0.14.0] - 2026-12-10
+
+### Added
 - `AppNotEnabled`: the page an app shows for an org whose admin turned the app off in Console.
   It says the app isn't turned on for the org and who can turn it on, links to the org's apps
   settings in Console ("Turn it on in Console" for org admins, "See apps in Console" for others)
@@ -18,10 +28,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with the user's session (credentials sent) and leaves out apps the org's admin switched off in
   Console. Without `orgId` it reads the public `/api/v1/apps` as before. Needs a Console that
   serves the org endpoint (console.finopsbricks.com from this release; console.internalops.ai not yet).
-
-### Fixed
-
-### Removed
 
 ## [0.13.2] - 2026-12-09
 
