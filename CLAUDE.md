@@ -51,6 +51,14 @@ This package is part of the **FinOpsBricks** monorepo (`/Users/alex/ec2code/fino
   </AppHeaderActionsProvider>
   ```
 
+### Pages
+- `AppNotEnabled` (`appName`, `orgName`, `consoleUrl`, `orgId`, `isOrgAdmin`): what an app's org layout
+  renders instead of the org's pages when the org's admin turned the app off in Console. "<App> isn't
+  turned on for <org>", then "Turn it on in Console" for admins or "Ask an org admin…" with "See apps
+  in Console" for others (both to `${consoleUrl}/orgs/<orgId>/settings/apps`), and "See this org's
+  other apps" (`${consoleUrl}/orgs/<orgId>`). Same tab. Render it under `AppBreadcrumbs` inside the
+  app's `MainContainer`, as the stories do.
+
 ### Utilities
 - `cn()` - Tailwind class merger
 

@@ -71,6 +71,7 @@ export { default as GoogleIcon } from './components/GoogleIcon';
 export { default as AppBreadcrumbs } from './components/AppBreadcrumbs';
 export { AppHeaderActionsProvider, AppHeaderActionsSlot } from './components/AppHeaderActions';
 export { default as AppLauncher } from './components/AppLauncher';
+export { default as AppNotEnabled } from './components/AppNotEnabled';
 export { default as ExportConfirmDialog } from './components/ExportConfirmDialog';
 export { ProgressProvider } from './components/ProgressProvider';
 export { default as ServiceWorkerRegistration } from './components/ServiceWorkerRegistration';

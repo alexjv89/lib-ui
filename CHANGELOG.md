@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `AppNotEnabled`: the page an app shows for an org whose admin turned the app off in Console.
+  It says the app isn't turned on for the org and who can turn it on, links to the org's apps
+  settings in Console ("Turn it on in Console" for org admins, "See apps in Console" for others)
+  and to the org's other apps. Stories for admin, member, a long org name and a 375 phone.
 
 ### Changed
 - `AppLauncher` with `orgId` lists that org's apps: it reads `${consoleUrl}/api/v1/orgs/<orgId>/apps`
