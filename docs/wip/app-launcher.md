@@ -127,12 +127,14 @@ lets them land without a code change.
 - [x] Alex reviewed the mockup and answered the open questions (see Decisions)
 - [x] App list comes from the Console API (option B)
 
-### Phase 2: Console serves the app list ❌
-- [ ] `console.finopsbricks.com`: `GET /api/v1/apps` from `src/components/home/apps.js` (add `slug`
-      and `url`; keep `status`); CORS for `*.finopsbricks.com`; cache headers
-- [ ] Console home reads the same module (no change in behaviour)
-- [ ] Route tests
-- [ ] Cherry-pick into `console.internalops.ai` (its `apps.js` holds Timelog and T&E)
+### Phase 2: Console serves the app list 🔄
+- [x] `console.finopsbricks.com`: `GET /api/v1/apps` from `src/components/home/apps.js` (each app
+      has `slug` and `url`; `status` kept). Public: `Access-Control-Allow-Origin: *`, no
+      credentials, `Cache-Control: public, max-age=300` (`ed69b92`)
+- [x] Console home reads the same module (cards build `${url}/orgs`; no change in behaviour)
+- [x] Route tests (`src/__tests__/api/routes/apps.test.js`)
+- [x] Same change in `console.internalops.ai` (`35c52ce`; its home cards still link to the app root)
+- [ ] Both pushed; CI, deploy and production smoke green
 
 ### Phase 3: lib-ui component (→ `ux-designer`) 🔄
 - [x] `AppHeaderActionsProvider` + right-side slot in `AppBreadcrumbs` (also `AdminHeader`,
