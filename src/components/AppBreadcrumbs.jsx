@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { AppHeaderActionsSlot } from './AppHeaderActions';
 import { ChevronLeft } from 'lucide-react';
 import { SidebarTrigger } from '../primitives/sidebar';
 import { Separator } from '../primitives/separator';
@@ -17,6 +18,7 @@ import {
  * The breadcrumb bar at the top of every signed-in page: the sidebar trigger, then the trail. From
  * `sm` (640px) up the trail shows every level. On phones a page below the top level shows one link back to
  * its parent instead (the page header names the current page), so a detail page has a way back up.
+ * Inside an `AppHeaderActionsProvider`, the provider's actions sit at the right end of the bar.
  * @param {{ breadcrumbs?: Array<{ text: React.ReactNode, href?: string }> }} props - Top level first; the last item is the current page
  * @returns {React.JSX.Element}
  */
@@ -63,6 +65,7 @@ export default function AppBreadcrumbs({ breadcrumbs = [] }) {
             })}
           </BreadcrumbList>
         </Breadcrumb>
+        <AppHeaderActionsSlot />
       </div>
     </header>
   );

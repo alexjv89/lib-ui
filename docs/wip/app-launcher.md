@@ -1,6 +1,6 @@
 # App Launcher in the Top Bar
 
-## Status: IN PROGRESS (~10%)
+## Status: IN PROGRESS (~50%)
 ## Priority: P3: you can switch apps today only by going back to Console home; it's slower, but nothing is broken
 ## Bet: finopsbricks
 
@@ -101,21 +101,24 @@ prop at each call. Instead:
 | Option | Pros | Cons |
 |---|---|---|
 | A. A static list in lib-ui, one per domain | No network, simplest | A new app only shows up in apps that bump lib-ui. Pins today run from v0.9.1 to v0.12.2 across 22 apps, so lists would drift. It also duplicates Console's `apps.js` |
-| **B. Each Console serves `GET /api/apps`** (public, cacheable, CORS for its own domain) | One list per domain, already owned by Console. Adding an app means editing Console only | One request, plus a failure case: if it fails, show only the Console link |
+| **B. Each Console serves `GET /api/v1/apps`** (public, cacheable, CORS for its own domain) | One list per domain, already owned by Console. Adding an app means editing Console only | One request, plus a failure case: if it fails, show only the Console link |
 | C. Each app passes `apps` | No coupling | 22 copies of the list |
 
-**Recommendation: B.** `AppLauncher` takes `console_url` (from `NEXT_PUBLIC_CONSOLE_URL`,
-which apps already have for auth), `current_app` (slug) and `o_id`. It fetches
-`${console_url}/api/apps` when first opened, keeps the result in memory, and builds links as
-`${app.url}/orgs/${o_id}`. The Console home grid then reads from the same source as the API,
+**Recommendation: B.** `AppLauncher` takes `consoleUrl` (from `NEXT_PUBLIC_CONSOLE_URL`,
+which apps already have for auth), `currentApp` (slug), `orgId` and `title`. It fetches
+`${consoleUrl}/api/v1/apps` (no credentials) when first opened, reads `data`, keeps it in memory,
+and builds links as `${app.url}/orgs/${orgId}`. The Console home grid then reads from the same source as the API,
 so the list lives in one place per domain.
 
-App shape served by Console: `{ slug, name, url, status?: "beta" | "soon", icon }`.
+App shape served by Console: `{ data: [{ slug, name, url, description, status?: "beta" | "soon" }], page_context }`.
+`icon` comes later (see Icons).
 
 ### Icons
 
-No app has an icon yet: Console cards are text only. v1 uses a coloured monogram tile (as in the
-mockup). Real icons go to `design-director` as a separate request, and `icon` in the API
+No app has an icon yet: Console cards are text only. v1 uses a monogram tile (the first letters of
+the name). The mockup's tiles were coloured; v1's are neutral (`bg-background`, border,
+`text-foreground`), because the draft principle "Quiet chrome, clear data" keeps colour for state
+and action, and lib-ui has no token pair meant for text on a coloured tile. Real icons go to `design-director` as a separate request, and `icon` in the API
 lets them land without a code change.
 
 ## Implementation Phases
@@ -125,20 +128,25 @@ lets them land without a code change.
 - [x] App list comes from the Console API (option B)
 
 ### Phase 2: Console serves the app list ❌
-- [ ] `console.finopsbricks.com`: `GET /api/apps` from `src/components/home/apps.js` (add `slug`
+- [ ] `console.finopsbricks.com`: `GET /api/v1/apps` from `src/components/home/apps.js` (add `slug`
       and `url`; keep `status`); CORS for `*.finopsbricks.com`; cache headers
 - [ ] Console home reads the same module (no change in behaviour)
 - [ ] Route tests
 - [ ] Cherry-pick into `console.internalops.ai` (its `apps.js` holds Timelog and T&E)
 
-### Phase 3: lib-ui component (→ `ux-designer`) ❌
-- [ ] `AppHeaderActionsProvider` + right-side slot in `AppBreadcrumbs` (also `AdminHeader`,
-      which orchestrator and statements use on some pages)
-- [ ] `AppLauncher`: Popover on desktop, Sheet on phones (`sm` breakpoint); current app
+### Phase 3: lib-ui component (→ `ux-designer`) 🔄
+- [x] `AppHeaderActionsProvider` + right-side slot in `AppBreadcrumbs` (also `AdminHeader`,
+      which orchestrator and statements use on some pages). Without a provider the bar is
+      pixel-identical to before (8 shots, 390/640/744/1440, light and dark)
+- [x] `AppLauncher`: Popover on desktop, Sheet on phones (`sm` breakpoint); current app
       marked; Experimental section; Console footer link; keyboard and focus via Radix
-- [ ] Stories: open, current app, Internal Ops list, fetch failed, phone
-- [ ] Before/after screenshots at 390, 640, 744 and 1440; dark mode
-- [ ] Release lib-ui (minor), CHANGELOG
+- [x] Stories (`AppLauncher.stories.jsx`): closed, open with current app, Internal Ops list,
+      loading, fetch failed, phone, 639 and 640. `fetch` mocked per story
+- [x] Before/after screenshots at 390, 640, 744 and 1440; dark mode. axe: 0 violations
+- [x] CHANGELOG and `package.json` 0.13.0
+- [ ] Real-iPhone check of the bottom sheet (fixed to the screen's bottom edge; emulation
+      can't show Safari's toolbar or the home indicator)
+- [ ] Release lib-ui 0.13.0 (push and tag)
 
 ### Phase 4: Roll out ❌
 - [ ] app-template first (new apps get it for free)
@@ -167,6 +175,22 @@ and Alex said go ahead with the build.
 - If the API is slow on first open, the popover shows a short loading state.
 - No per-org entitlements: every user sees every app.
 
+## Phase 3 Notes (2026-12-09)
+
+- **Internal Ops shows an Experimental section.** `console.internalops.ai`'s `apps.js` marks T&E
+  `status: "beta"`, so the launcher puts T&E under Experimental. The story uses that real list.
+  If T&E should be a main tile, change its status in that Console, not the launcher.
+- **design-standards `components/breadcrumbs` says the bar "holds nothing else: no actions,
+  search or title".** The launcher slot contradicts it. Alex decided the slot here; the
+  breadcrumbs page (Anatomy) needs a line for the actions slot.
+- **Long trails wrap to two lines at 640 and 744.** The breadcrumb list wraps inside the 48px
+  bar; the 36px launcher makes a borderline trail wrap sooner. The wrap was already there
+  without the launcher. Proposal: truncate the middle crumbs on narrow desktop widths instead.
+- **`text-primary` links fail AA contrast** (axe: `#2b7fff` on white, `#155dfc` on the dark
+  popover). The launcher's footer link uses `text-foreground` instead. Proposal: raise the
+  `primary` text value in lib-ui's tokens.
+- Monograms repeat (Statements/Snapshots "S", Transactions/Tally "T"). Real icons fix it.
+
 ## Related Files
 
 - `src/components/AppBreadcrumbs.jsx`: the top bar every app renders
@@ -179,3 +203,8 @@ and Alex said go ahead with the build.
 
 Standards read: `principles/solve-problems-you-have-seen.md`, `ui/README.md`,
 `ui/change-scope.md`, `git-workflow/wip-files.md`, `git-workflow/priority-levels.md`.
+Phase 3 also read `ui/visual-verification.md`, `ui/regression-stories.md`, and design-standards
+`foundations/responsive`, `foundations/color-usage`, `primitives/color`, `components/popover`,
+`components/breadcrumbs`, `components/app-sidebar` (Phones), `ui-patterns/loading`,
+`ui-patterns/navigation`, the draft `design-language-exploration/principles.md` and the Depth
+section of `docs/study/01-philosophy-and-foundations-draft.md`.

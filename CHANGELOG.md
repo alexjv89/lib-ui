@@ -15,6 +15,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.13.0] - 2026-12-09
+
+### Added
+- `AppHeaderActionsProvider`: puts an `actions` node at the right end of the top bar. An app
+  wraps its signed-in layout once, and every `AppBreadcrumbs` and `AdminHeader` inside it renders
+  the actions after the breadcrumbs, so no page changes. Without a provider the bars render as
+  before.
+- `AppLauncher` (`consoleUrl`, `currentApp`, `orgId`, `title`): a 36px grid button that opens
+  the apps on this domain, as served by `${consoleUrl}/api/v1/apps` (fetched without credentials
+  on first open, kept in memory for the session). Apps without a status form a 3-column grid,
+  "beta" apps sit under Experimental, and "soon" apps are hidden. The current app is marked
+  (`aria-current`). Tiles open `<url>/orgs/<orgId>` (or `<url>/orgs`) in a new tab; the footer
+  links to Console. A popover from `sm` (640px) up, a bottom sheet on phones. Loading and error
+  states keep the Console link. Stories cover closed, open, Internal Ops, loading, error, phone,
+  639 and 640.
+
 ## [0.12.3] - 2026-12-06
 
 ### Fixed

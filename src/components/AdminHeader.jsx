@@ -1,10 +1,12 @@
 'use client';
 
 import React from 'react';
+import { AppHeaderActionsSlot } from './AppHeaderActions';
 import { SidebarTrigger, Separator, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@fob/lib-ui';
 
 /**
  * Admin header with breadcrumbs - matches AppBreadcrumbs styling
+ * Inside an `AppHeaderActionsProvider`, the provider's actions sit at the right end of the bar.
  * @param {Object} props
  * @param {Array<{href?: string, text: string}>} [props.breadcrumbs] - Breadcrumb items
  * @returns {React.JSX.Element}
@@ -41,6 +43,7 @@ export default function AdminHeader({ breadcrumbs = [] }) {
             })}
           </BreadcrumbList>
         </Breadcrumb>
+        <AppHeaderActionsSlot />
       </div>
     </header>
   );
