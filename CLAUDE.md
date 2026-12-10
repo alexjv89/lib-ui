@@ -58,6 +58,11 @@ This package is part of the **FinOpsBricks** monorepo (`/Users/alex/ec2code/fino
   in Console" for others (both to `${consoleUrl}/orgs/<orgId>/settings/apps`), and "See this org's
   other apps" (`${consoleUrl}/orgs/<orgId>`). Same tab. Render it under `AppBreadcrumbs` inside the
   app's `MainContainer`, as the stories do.
+- `NoAppAccess` (`appName`, `orgName`, `consoleUrl`, `orgId`): what an app's org layout renders when
+  the user has no role for the app in that org (Console's `org.my_apps[<slug>]` is missing). "You
+  don't have access to <App> in <org>", "Ask an org admin or a <App> admin to give you access.", and
+  "See your apps in Console" (`${consoleUrl}/orgs/<orgId>`). Same tab. Check it after
+  `AppNotEnabled`: an app that's off says so first.
 
 ### Utilities
 - `cn()` - Tailwind class merger
