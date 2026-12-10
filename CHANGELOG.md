@@ -8,16 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- `NoAppAccess` (`appName`, `orgName`, `consoleUrl`, `orgId`): the page an app shows for an org
-  where the user holds no role for the app. "You don't have access to <App> in <Org>", "Ask an org
-  admin or a <App> admin to give you access.", and "See your apps in Console" to
-  `${consoleUrl}/orgs/<orgId>`. Stories for a member, long names and a 375 phone.
 
 ### Changed
 
 ### Fixed
 
 ### Removed
+
+## [0.15.0] - 2026-12-10
+
+### Added
+- `NoAppAccess` (`appName`, `orgName`, `consoleUrl`, `orgId`): the page an app shows for an org
+  where the user holds no role for the app. "You don't have access to <App> in <Org>", "Ask an org
+  admin or a <App> admin to give you access.", and "See your apps in Console" to
+  `${consoleUrl}/orgs/<orgId>`. Stories for a member, long names and a 375 phone.
 
 ## [0.14.0] - 2026-12-10
 
