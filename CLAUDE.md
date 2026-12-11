@@ -4,15 +4,18 @@ Guidance for Claude Code when working with this package.
 
 ## Overview
 
-`@fob/lib-ui` is a shared UI component library for FinOpsBricks applications. Built on shadcn/ui primitives with Tailwind CSS.
+`@fob/lib-ui` is Alex's shared UI component library, built on shadcn/ui primitives with Tailwind CSS.
+It lives at `~/ec2code/alex/lib-ui` (public, MIT: `github.com/alexjv89/lib-ui`); apps install it with
+`npm install github:alexjv89/lib-ui#vX.Y.Z`. The package name stays `@fob/lib-ui`.
 
 ### Related Repositories
 
-This package is part of the **FinOpsBricks** monorepo (`/Users/alex/ec2code/finopsbricks/`):
+Consumers (each pins a version tag):
 
-- **`apps/orchestrator.finopsbricks.com`** — Consumes this package for UI components.
-- **`apps/statements.finopsbricks.com`** — Consumes this package for UI components.
-- **`lib/lib-worker`** — Sibling library for worker infrastructure (no UI dependency).
+- **FinOpsBricks** (`~/ec2code/finopsbricks/apps/*`, `lib/lib-tally-mirror`): every app.
+- **InternalOps** (`~/ec2code/internalops/apps/*`): console, timelog, tne.
+- **Assembly Line** (`~/ec2code/assemblyline/apps/*`): assemblyline.sh, orchestrator, control-room.
+- **`~/ec2code/alex/design-standards`**: the design language this kit implements.
 
 ## Components
 

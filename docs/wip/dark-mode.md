@@ -274,11 +274,11 @@ images once the surfaces are migrated.
 
 ## Related Files
 
-- `lib/lib-ui/src/styles/globals.css` - Token source of truth (`:root`, `.dark`, `dark` variant)
-- `lib/lib-ui/src/primitives/sonner.jsx` - Already calls `useTheme()`; has no provider today
-- `lib/lib-ui/src/components/SnackbarProvider.jsx` - Mounts the sonner `Toaster`
-- `lib/lib-ui/.storybook/preview.js` - Add the theme toolbar
-- `lib/lib-ui/src/index.js` - Export `ThemeProvider` and `ThemeMenu`
+- `~/ec2code/alex/lib-ui/src/styles/globals.css` - Token source of truth (`:root`, `.dark`, `dark` variant)
+- `~/ec2code/alex/lib-ui/src/primitives/sonner.jsx` - Already calls `useTheme()`; has no provider today
+- `~/ec2code/alex/lib-ui/src/components/SnackbarProvider.jsx` - Mounts the sonner `Toaster`
+- `~/ec2code/alex/lib-ui/.storybook/preview.js` - Add the theme toolbar
+- `~/ec2code/alex/lib-ui/src/index.js` - Export `ThemeProvider` and `ThemeMenu`
 - `apps/*/src/app/layout.jsx` - Root layouts (console: `src/app/layout.js` + `global-error.jsx`)
 - `apps/*/src/components/navigation/NavUser.jsx` - Where the Theme sub-menu goes
 - `apps/*/src/app/globals.css` - Duplicated tokens to collapse into a lib-ui import

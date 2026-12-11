@@ -1,13 +1,13 @@
 # Move lib-ui from finopsbricks to alexjv89
 
-## Status: IN PROGRESS (~45%)
+## Status: IN PROGRESS (~95%): leftovers below
 ## Priority: P4: no user is affected; it decides who owns the library, and nothing is broken today
 ## Bet: none
 
 Move `lib-ui` from the `finopsbricks` GitHub org to Alex's own account (`alexjv89`),
 so it becomes Alex's personal UI kit (his coding pattern) that FinOpsBricks, InternalOps, Assembly Line
 and his professional work all use, instead of a FinOpsBricks library the others borrow. Nothing has
-The repo moved to `alexjv89/lib-ui` on 2026-12-11 (option B); the folder and the consumers' URLs are next.
+The repo moved to `alexjv89/lib-ui` and the folder to `~/ec2code/alex/lib-ui` on 2026-12-11 (option B), and every live consumer installs from the new URL. Only the leftovers remain.
 
 ---
 
@@ -108,25 +108,43 @@ keep importing `@fob/lib-ui`.
       JSDoc examples like `console.finopsbricks.com` stay: those components serve that platform
 - [x] Release a patch (`v0.16.1`) from the new home: tagged and pushed
 
-### Phase 2: Move the local folder ❌
-- Scope (grep on 2026-12-11, `_suspended` excluded): about 35 repos mention `finopsbricks/lib/lib-ui` or
-  `finopsbricks/lib-ui` in docs, `CLAUDE.md` or `package.json`; most are app `CLAUDE.md` files and
-  specs, which Phase 3 touches anyway
-- [ ] `~/ec2code/finopsbricks/lib/lib-ui` → `~/ec2code/alex/lib-ui` (on the Mac, then sync)
-- [ ] Update `device-setup/unison/ec2code-all.prf` and `what-to-sync.md`
-- [ ] Update path references: this repo's `CLAUDE.md`, the global `CLAUDE.md`, `engineering-standards/ui/`,
-      `roles/` (ux-designer, design-director), handbooks, consumer `CLAUDE.md` files (grep for
-      `finopsbricks/lib/lib-ui` and `finopsbricks/lib-ui`)
+### Phase 2: Move the local folder ✅
+- [x] `~/ec2code/finopsbricks/lib/lib-ui` → `~/ec2code/alex/lib-ui` (on the Mac, then `sync.sh`)
+- [x] Unison: no change needed; `ec2code-all.prf` syncs all of `alex`
+- [x] Path and URL references in docs that guide work (app and lib `CLAUDE.md` files, READMEs, guides,
+      `engineering-standards`, `marketing-standards`, `design-standards`, `roles` (ux-designer),
+      `fde-handbook`, `ops/team`, `ops/devops`, `chief-of-staff`, open WIP file lists). Records were
+      left as written: CHANGELOGs, decision records, studies, drift-study, snapshots, generated indexes,
+      `finopsbricks/TODO.md`, and WIP lines recording commands already run
+- [x] Checked, no change needed: `worker-fob-devops` skew detection keys on the `@fob/*` name;
+      `chief-of-staff/scripts/scan-repos.js` scans all of `alex`; the global `CLAUDE.md` names no path
 
-### Phase 3: Point consumers at the new URL ❌
-- [ ] Change each consumer's spec to `github:alexjv89/lib-ui#vX` at its next lib-ui bump (no big-bang PR);
-      live apps first, `_suspended` ones when they're revived
-- [ ] When no live app references `finopsbricks/lib-ui`, note that the redirect is no longer needed
+### Phase 3: Point consumers at the new URL ✅
+- Done all at once (Alex, 2026-12-11) rather than at each app's next bump. Each app keeps its pinned
+  version; only the owner in `package.json` and `package-lock.json` changed (same commit, so the same
+  build). `npm ci` from a rewritten lockfile verified in a scratch copy
+- [x] 27 consumers committed and pushed (plus docs-only repos); 33 pushes clean, `assemblyline.sh`
+      rebased onto a teammate's commit first
+- [x] CI still running when noticed was cancelled so those apps didn't redeploy (snapshots, txn,
+      lib-tally-mirror, timelog, tne, assemblyline.sh). Deploys already running were left to finish
+- [x] 14 deploys passed; `orchestrator.assemblyline.sh` hit the known `npm ci` OOM
+      (`docs/issues/app-deploys-npm-ci-out-of-memory.md`) and passed on re-run
+- [x] Smoke check: all 14 deployed apps and design.echoalex.com return 200, and a `/_next/static`
+      asset loads on each
 
-### Phase 4 (only if chosen): Rename the package ❌
-- [ ] Pick the name; rename in `package.json`
-- [ ] Consumers alias the old name (`"@fob/lib-ui": "github:alexjv89/lib-ui#vX"`) so imports don't change
-- [ ] Codemod imports app by app later, if ever
+### Phase 4 (only if chosen): Rename the package: not chosen (option B)
+
+## Leftovers
+
+- [ ] `gst-india.finopsbricks.com`: no `.git` on the Mac; `package.json` still says
+      `github:finopsbricks/lib-ui#v0.9.3` (works through the redirect). Change it where its repo lives
+- [ ] `internalops/apps/timelog-ready-time-range`: committed on its local `ready-time-range` branch
+      (`81fe18e`), not pushed (no upstream)
+- [ ] Had others' uncommitted edits, so not changed: `app-template/CLAUDE.md`,
+      `app-template/docs/wip/sm-phone-desktop-line-rollout.md`, `tne.internalops.ai/CLAUDE.md`
+- [ ] `_suspended` apps keep `finopsbricks/lib-ui`; change when one is revived
+- [ ] Keep the redirect alive: never create a new repo named `finopsbricks/lib-ui`
+- Pre-existing, not from this move: `worker-FOB` CI fails (`lint`/`typecheck` scripts missing)
 
 ## Related Files
 
@@ -135,4 +153,4 @@ keep importing `@fob/lib-ui`.
 - `src/auth/middleware.js`, `src/components/AppLauncher.jsx`, `AppNotEnabled.jsx`, `NoAppAccess.jsx`:
   the platform-specific parts (Option D)
 - `.github/workflows/ci.yml`: CI that must keep running after the transfer
-- `~/ec2code/alex/device-setup/unison/ec2code-all.prf`: sync profile to update if the folder moves
+- `~/ec2code/alex/device-setup/unison/ec2code-all.prf`: syncs `alex`, so the new folder needed no change
