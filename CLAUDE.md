@@ -4,13 +4,15 @@ Guidance for Claude Code when working with this package.
 
 ## Overview
 
-`@fob/lib-ui` is Alex's shared UI component library, built on shadcn/ui primitives with Tailwind CSS.
-It lives at `~/ec2code/alex/lib-ui` (public, MIT: `github.com/alexjv89/lib-ui`); apps install it with
-`npm install github:alexjv89/lib-ui#vX.Y.Z`. The package name stays `@fob/lib-ui`.
+`@alexjv89/lib-ui` is Alex's shared UI component library, built on shadcn/ui primitives with Tailwind CSS.
+It lives at `~/ec2code/alex/lib-ui` (public, MIT: `github.com/alexjv89/lib-ui`) and is published on npm
+(from v0.17.0); apps install it with `npm install @alexjv89/lib-ui`. Until v0.16.1 it was `@fob/lib-ui`,
+installed from a git tag: apps still on those pins move to the npm name at their next bump (rename the
+imports, `transpilePackages` and the `globals.css` `@import`/`@source` paths).
 
 ### Related Repositories
 
-Consumers (each pins a version tag):
+Consumers (each pins a version):
 
 - **FinOpsBricks** (`~/ec2code/finopsbricks/apps/*`, `lib/lib-tally-mirror`): every app.
 - **InternalOps** (`~/ec2code/internalops/apps/*`): console, timelog, tne.
@@ -96,11 +98,11 @@ Consumers (each pins a version tag):
 
 ```jsx
 // Import from main entry
-import { Button, Dialog, cn } from '@fob/lib-ui';
+import { Button, Dialog, cn } from '@alexjv89/lib-ui';
 
 // Or import specific components
-import { Button } from '@fob/lib-ui/primitives/button';
-import { cn } from '@fob/lib-ui/lib/utils';
+import { Button } from '@alexjv89/lib-ui/primitives/button';
+import { cn } from '@alexjv89/lib-ui/lib/utils';
 ```
 
 ## Requirements
@@ -116,3 +118,12 @@ Consumer apps must have Tailwind configured with shadcn/ui CSS variables.
 - ES modules throughout (`"type": "module"`)
 - Components use JSX extension (`.jsx`)
 - Exports via package.json `exports` field
+
+## Releasing
+
+1. Move `[Unreleased]` in `CHANGELOG.md` under the new version, bump `version` in `package.json`.
+2. `npm run test:unit`; check the tarball with `npm pack --dry-run` (only `src/` without stories).
+3. Commit, tag `vX.Y.Z`, push the commit and the tag.
+4. `npm publish` (Alex's npm login; `publishConfig.access` is `public`). A version can't be
+   republished, so check step 2 first.
+

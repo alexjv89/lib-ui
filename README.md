@@ -1,22 +1,22 @@
-# @fob/lib-ui
+# @alexjv89/lib-ui
 
 Alex J V's React UI kit (shadcn/ui primitives, data tables, docs engine and app layouts for Next.js and Tailwind 4), used by FinOpsBricks, InternalOps and Assembly Line apps.
 
 ## Installation
 
 ```bash
-npm install github:alexjv89/lib-ui#v0.16.1
+npm install @alexjv89/lib-ui
 ```
 
 ## Usage
 
 ```jsx
 // Import from main entry
-import { Button, Dialog, cn } from '@fob/lib-ui';
+import { Button, Dialog, cn } from '@alexjv89/lib-ui';
 
 // Or import specific components
-import { Button } from '@fob/lib-ui/ui/button';
-import { cn } from '@fob/lib-ui/lib/utils';
+import { Button } from '@alexjv89/lib-ui/primitives/button';
+import { cn } from '@alexjv89/lib-ui/lib/utils';
 ```
 
 ## Components

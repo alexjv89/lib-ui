@@ -13,6 +13,9 @@ themselves.
 - `@custom-variant dark (&:is(.dark *))` makes `dark:` utilities key off that class rather than
   the OS setting.
 - Default is **light**. Users opt into `dark` or `system` from the `ThemeMenu`.
+- The theme is a preference of the **logged-in app**. Public pages (marketing, landing, docs) don't
+  follow it: `appPaths` lists the app's authenticated routes and every other path is forced to light
+  (next-themes' `forcedTheme`). See "Wiring an app" for why it's done at the root.
 
 ## Persistence
 
@@ -27,21 +30,29 @@ shared parent-domain cookie or a user-preference column in the auth service.
    `SnackbarProvider` so toasts follow the theme:
 
    ```jsx
-   import { ThemeProvider } from '@fob/lib-ui/components/ThemeProvider';
+   import { ThemeProvider } from '@alexjv89/lib-ui/components/ThemeProvider';
+   import { APP_ROUTES } from '@/lib/appRoutes'; // the same list the middleware protects
 
    <html lang="en" suppressHydrationWarning>
      <body>
-       <ThemeProvider>
+       <ThemeProvider appPaths={APP_ROUTES}>
          <SnackbarProvider>{children}</SnackbarProvider>
        </ThemeProvider>
      </body>
    </html>
    ```
 
+   Keep the provider at the root and scope it with `appPaths`, rather than putting it in the app's
+   layouts only: next-themes never removes the `dark` class when a provider unmounts (leaving the app
+   for `/` would stay dark), toasts would fall outside it, and a nested provider is a pass-through.
+   With `forcedTheme` the pathname is known during SSR, so public pages are light before first paint.
+   Match the list with `isUnderPath` from `@alexjv89/lib-ui/lib/paths` in the middleware too, so the
+   logged-in area is defined once.
+
 2. User menu (`NavUser`): place `<ThemeMenu />` inside the `DropdownMenuContent`:
 
    ```jsx
-   import { ThemeMenu } from '@fob/lib-ui/components/ThemeMenu';
+   import { ThemeMenu } from '@alexjv89/lib-ui/components/ThemeMenu';
    ```
 
 3. `globals.css`: import the lib-ui tokens instead of copying them, so palette changes ship

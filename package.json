@@ -1,7 +1,7 @@
 {
-  "name": "@fob/lib-ui",
+  "name": "@alexjv89/lib-ui",
   "type": "module",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "description": "Alex J V's React UI kit: shadcn/ui primitives, data tables, docs engine and app layouts for Next.js and Tailwind 4",
   "main": "src/index.js",
   "module": "src/index.js",
@@ -19,6 +19,7 @@
     "./components/CronScheduler": "./src/components/CronScheduler/index.js",
     "./components/CronScheduler/*": "./src/components/CronScheduler/*.jsx",
     "./lib/utils": "./src/lib/utils.js",
+    "./lib/paths": "./src/lib/paths.js",
     "./utils/cron": "./src/utils/cron/index.js",
     "./hooks/*": "./src/hooks/*.js",
     "./styles/globals.css": "./src/styles/globals.css"
@@ -30,7 +31,7 @@
     "storybook:test": "test-storybook --verbose --junit",
     "storybook:test:ci": "concurrently -k -s first -n \"SB,TEST\" -c \"magenta,blue\" \"npm run storybook:build && npm run storybook:serve\" \"wait-on tcp:6006 && npm run storybook:test\"",
     "test:components": "npm run storybook:test:ci",
-    "test:unit": "node --test tests/umami/*.test.js tests/docs/*.test.js tests/auth/*.test.js"
+    "test:unit": "node --test tests/umami/*.test.js tests/docs/*.test.js tests/auth/*.test.js tests/lib/*.test.js"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
@@ -106,5 +107,18 @@
     "tailwind"
   ],
   "author": "Alex J V",
-  "license": "MIT"
+  "license": "MIT",
+  "files": [
+    "src",
+    "!src/**/*.stories.*",
+    "!src/**/*.mdx",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/alexjv89/lib-ui#readme",
+  "bugs": {
+    "url": "https://github.com/alexjv89/lib-ui/issues"
+  }
 }

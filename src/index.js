@@ -31,7 +31,7 @@ export * from './primitives/sonner';
 export * from './primitives/stack';
 export * from './primitives/switch';
 // `Table` from the barrel is the components/Table wrapper (below); the
-// primitive is at '@fob/lib-ui/primitives/table'.
+// primitive is at '@alexjv89/lib-ui/primitives/table'.
 export {
   TableHeader,
   TableBody,

@@ -1,12 +1,12 @@
 /**
  * AdminHeader Stories - User Journey Pattern
  *
- * AdminHeader takes its primitives from the `@fob/lib-ui` package, so the stories wrap it in that
+ * AdminHeader takes its primitives from the `@alexjv89/lib-ui` package, so the stories wrap it in that
  * package's `SidebarProvider`.
  */
 
 import { within, expect } from 'storybook/test';
-import { SidebarInset, SidebarProvider } from '@fob/lib-ui';
+import { SidebarInset, SidebarProvider } from '@alexjv89/lib-ui';
 import AdminHeader from './AdminHeader';
 import AppLauncher from './AppLauncher';
 import { AppHeaderActionsProvider } from './AppHeaderActions';

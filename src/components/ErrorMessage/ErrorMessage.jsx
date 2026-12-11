@@ -1,7 +1,7 @@
 'use client';
 
 import { AlertCircle, RefreshCw, Home, WifiOff, Lock, Server } from 'lucide-react';
-import { Button, Alert, AlertDescription, AlertTitle } from '@fob/lib-ui';
+import { Button, Alert, AlertDescription, AlertTitle } from '@alexjv89/lib-ui';
 
 function getErrorInfo(error) {
   const error_message = error?.message || 'An unexpected error occurred';

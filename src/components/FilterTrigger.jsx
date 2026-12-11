@@ -1,6 +1,6 @@
 // @ts-check
 "use client";
-import { Button, Badge, cn } from '@fob/lib-ui';
+import { Button, Badge, cn } from '@alexjv89/lib-ui';
 import { Filter, ChevronRight, ChevronLeft } from 'lucide-react';
 
 /**

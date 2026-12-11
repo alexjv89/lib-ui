@@ -15,6 +15,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.17.0] - 2026-12-11
+
+### Changed
+- **Renamed to `@alexjv89/lib-ui` and published on npm.** Install with `npm install @alexjv89/lib-ui`
+  in place of `github:alexjv89/lib-ui#vX.Y.Z`. To move an app: replace `@fob/lib-ui` with
+  `@alexjv89/lib-ui` in every import, in `next.config` `transpilePackages`, and in `globals.css`
+  (`@import "@alexjv89/lib-ui/styles/globals.css"` and the `@source` path under `node_modules`).
+  The published package holds `src/` without stories.
+
+### Added
+- `ThemeProvider` `appPaths`: the routes that follow the user's theme (the app's authenticated
+  routes). Every other path (marketing, landing, docs) renders light, so the user's Dark choice no
+  longer turns public pages dark. Without `appPaths` every path follows the theme, as before.
+  Adopt it: `<ThemeProvider appPaths={APP_ROUTES}>`, where `APP_ROUTES` is the list the app's
+  middleware protects.
+- `@alexjv89/lib-ui/lib/paths`: `isUnderPath(pathname, prefixes)`, the whole-segment prefix match
+  `ThemeProvider` uses, for app middleware to share.
+- `LICENSE` (MIT).
+
 ## [0.16.1] - 2026-12-11
 
 ### Changed

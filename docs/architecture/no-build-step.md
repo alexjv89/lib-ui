@@ -22,12 +22,12 @@ Component libraries typically have two distribution approaches:
 
 ## Tradeoff
 
-Consuming apps must add `@fob/lib-ui` to their Next.js config:
+Consuming apps must add `@alexjv89/lib-ui` to their Next.js config:
 
 ```js
 // next.config.mjs
 const nextConfig = {
-  transpilePackages: ['@fob/lib-ui'],
+  transpilePackages: ['@alexjv89/lib-ui'],
   // ... rest of config
 };
 ```
@@ -68,7 +68,7 @@ Consider adding a build step if:
 ```js
 // next.config.mjs
 const nextConfig = {
-  transpilePackages: ['@fob/lib-ui'],
+  transpilePackages: ['@alexjv89/lib-ui'],
   // ...
 };
 ```
@@ -78,7 +78,7 @@ const nextConfig = {
 ```js
 // next.config.mjs
 const nextConfig = {
-  transpilePackages: ['@fob/lib-ui'],
+  transpilePackages: ['@alexjv89/lib-ui'],
   // ...
 };
 ```

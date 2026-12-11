@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { AppHeaderActionsSlot } from './AppHeaderActions';
-import { SidebarTrigger, Separator, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@fob/lib-ui';
+import { SidebarTrigger, Separator, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@alexjv89/lib-ui';
 
 /**
  * Admin header with breadcrumbs - matches AppBreadcrumbs styling

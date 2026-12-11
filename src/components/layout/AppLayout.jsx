@@ -1,6 +1,6 @@
 'use client';
 
-import { SidebarProvider, SidebarInset } from '@fob/lib-ui';
+import { SidebarProvider, SidebarInset } from '@alexjv89/lib-ui';
 
 /**
  * App layout wrapper with sidebar support
