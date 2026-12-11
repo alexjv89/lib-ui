@@ -1,6 +1,6 @@
 # Renew the Session Cookie from Every App
 
-## Status: IN PROGRESS (~80%)
+## Status: IN PROGRESS (~90%): shipped everywhere except gst-india; checking in production
 ## Priority: P2: users who rarely open console are signed out every 14 days, even while using the apps daily; signing in again works
 ## Bet: none
 
@@ -97,7 +97,7 @@ as arguments, so lib-ui gets no `next` dependency.
 - **Keep the cookie `Domain`.** Console's `Set-Cookie` carries `Domain=.finopsbricks.com` (or
   `.internalops.ai`), so a subdomain app may set it and the browser updates the one shared cookie.
 
-### Open questions (answer in Phase 2)
+### Open questions (answered in Phase 2: both yes)
 
 - Next 15 self-hosted: does middleware see `process.env.AUTH_SERVICE_URL` at runtime, or only
   values inlined at build time? If only inlined, use `NEXT_PUBLIC_AUTH_SERVICE_URL`, which the
@@ -112,6 +112,10 @@ as arguments, so lib-ui gets no `next` dependency.
   since the apps carry the renewal once this ships. Revisit if it comes up.
 - **Revocation lag:** apps still trust the cookie for up to 5 minutes (cookie cache). The behavior
   stays the same.
+- **The marker cookie lacks `Secure` in production.** The helper decides from `request.url`, and
+  behind the TLS proxy that URL is `http:`. The marker only holds `1` and protects nothing. Fix it
+  with the next lib-ui change (read `x-forwarded-proto`, or set `Secure` unless the host is
+  localhost); it isn't worth redeploying 14 apps for.
 - **Different lib-ui pins per app** (0.9.1 to 0.15.0): an app on an old pin gets every change
   since its pin when it upgrades. This is handled per app in Phase 3, not fixed in general.
 
@@ -144,7 +148,7 @@ as arguments, so lib-ui gets no `next` dependency.
 - Note: `tests/docs/*` fail on this Mac because `gray-matter` is missing from local
   `node_modules`. They failed before this change too.
 
-### Phase 2: First app, timelog (internalops.ai) 🔄
+### Phase 2: First app, timelog (internalops.ai) ✅
 - [x] Answered the open questions in timelog's real middleware (`next build && next start`,
       Next 15.5.14, helper copied into `node_modules` before the tag existed):
   - `process.env.AUTH_SERVICE_URL` is read at runtime. The bundle keeps the reference, and
@@ -165,10 +169,11 @@ as arguments, so lib-ui gets no `next` dependency.
 - [x] `src/middleware.js`: call `renewSessionCookie` just before the final `NextResponse.next()`, with prefix `internalops` (timelog `57ba250`); build and lint pass
 - [x] Local check: done above by aging the session in the database instead of shortening the
       session config. That tests the same refresh path with no temporary code changes.
-- [ ] Ship (CI, deploy, smoke check): pushed with the rest at the end of Phase 3. Then confirm the next day in production that the cookie's
+- [x] Shipped with the rest at the end of Phase 3 (CI, Deploy Main, smoke check green). The
+      next-day production check is in Phase 4. To check: confirm the next day in production that the cookie's
       Expires date has moved forward
 
-### Phase 3: Roll out to the other apps 🔄
+### Phase 3: Roll out to the other apps ✅
 Each app: fast-forwarded to origin, added the call just before the final `NextResponse.next()`
 (after the "no cookie → login" check), ran `npm install github:finopsbricks/lib-ui#v0.16.0`
 (the lockfile change is only the lib-ui pin), and `next build` + eslint pass locally (2026-12-11).
@@ -178,8 +183,12 @@ Each app: fast-forwarded to origin, added the call just before the final `NextRe
 - [x] orchestrator `7fcb10f1` (from v0.12.1: the only behavior change since then is `AppLauncher`
       with `orgId`, which orchestrator doesn't use)
 - [x] tne.internalops.ai `9efe91f` (prefix `internalops`)
-- [ ] Push all, plus timelog, and watch CI + Deploy Main per app; smoke check each production app
-- [ ] gst-india: **not done**. The folder has no `.git`, so there's no repo to ship from here.
+- [x] Pushed all, plus timelog, lib-ui and both console guides (2026-12-11). CI and Deploy Main
+      passed for every app. Production smoke check on all 13 apps plus timelog: `/orgs` with no
+      cookie still redirects (307) to console's login. With a fake `__Secure-<prefix>.session_token`
+      the response sets `<prefix>.session_renewed`, which means the middleware reached console with
+      a 2xx (`AUTH_SERVICE_URL` works in production). `/` answers 200.
+- [ ] ⚠️ gst-india: **not done**. The folder has no `.git`, so there's no repo to ship from here.
       Find where its repo lives, then apply the same change.
 
 Skipped:
@@ -188,6 +197,8 @@ Skipped:
 - timelog-ready-time-range (looks like a copy of timelog: confirm, then delete or ignore)
 
 ### Phase 4: Close 🔄
+- [ ] From 2026-12-12: in the browser, a FinOpsBricks app's `__Secure-finopsbricks.session_token`
+      Expires date should be about 14 days from the last app visit, not from the last sign-in
 - [ ] Two weeks after Phase 3, confirm with Alex that no unexpected sign-ins have happened
 - [x] Update `docs/guides/integrate-nextjs-app.md` in both consoles: new apps call the helper (console.finopsbricks.com `2e90596`, console.internalops.ai `3dbc20e`)
 - [ ] Delete this WIP
