@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.16.0] - 2026-12-11
+
+### Added
+- `@fob/lib-ui/auth/middleware`: `renewSessionCookie(request, response, { auth_url, cookie_prefix,
+  max_age_sec })`. Each app calls it in its middleware so the shared session cookie renews while the
+  user uses the apps. Today it renews only at console, so users are signed out 14 days after
+  signing in. Calls console at most once a day per browser per app (marker cookie
+  `<prefix>.session_renewed`), times out after 2 s, and never throws.
+
 ## [0.15.0] - 2026-12-10
 
 ### Added

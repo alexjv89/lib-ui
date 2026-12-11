@@ -79,6 +79,13 @@ This package is part of the **FinOpsBricks** monorepo (`/Users/alex/ec2code/fino
   builder every app with docs uses through its `src/lib/docs.js`. Tested with `npm run test:unit`
   (`tests/docs/`).
 
+### Auth (`./auth/middleware`, middleware-only)
+- `renewSessionCookie(request, response, { auth_url, cookie_prefix, max_age_sec })`: called in each
+  app's `src/middleware.js` once it has seen a session cookie. About once a day it asks console's
+  `get-session` and copies the renewed `session_token` cookie onto the response, so the cookie
+  slides forward while the user uses any app (see `docs/wip/session-cookie-renewal.md`). Tested
+  with `npm run test:unit` (`tests/auth/`).
+
 ### Hooks
 - `useIsMobile()` - Mobile breakpoint hook
 

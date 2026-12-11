@@ -1,6 +1,6 @@
 # Renew the Session Cookie from Every App
 
-## Status: IN PROGRESS (~10%)
+## Status: IN PROGRESS (~30%)
 ## Priority: P2: users who rarely open console are signed out every 14 days, even while using the apps daily; signing in again works
 ## Bet: none
 
@@ -31,7 +31,7 @@ them recently. Cause, read from the code (2026-12-11):
 So the session slides forward only in the database. The cookie renews only when the browser
 itself talks to console, which happens at sign-in and on some console pages.
 
-Not yet confirmed in a browser: Phase 0 does that first.
+Reproduced against a local console in Phase 0.
 
 ## Proposed Solution
 
@@ -92,12 +92,12 @@ as arguments, so lib-ui gets no `next` dependency.
   One call per app per browser per day adds almost no load, and console's `/get-session` is
   already exempt from rate limiting (`docs/decisions/0001` in console).
 - **Use `AUTH_SERVICE_URL` (server-side), not `NEXT_PUBLIC_AUTH_SERVICE_URL`.** It is the same
-  URL `auth()` calls. Phase 1 checks that it reaches middleware at runtime on our self-hosted
+  URL `auth()` calls. Phase 2 checks that it reaches middleware at runtime on our self-hosted
   Next (see Open questions).
 - **Keep the cookie `Domain`.** Console's `Set-Cookie` carries `Domain=.finopsbricks.com` (or
   `.internalops.ai`), so a subdomain app may set it and the browser updates the one shared cookie.
 
-### Open questions (answer in Phase 1)
+### Open questions (answer in Phase 2)
 
 - Next 15 self-hosted: does middleware see `process.env.AUTH_SERVICE_URL` at runtime, or only
   values inlined at build time? If only inlined, use `NEXT_PUBLIC_AUTH_SERVICE_URL`, which the
@@ -128,20 +128,26 @@ as arguments, so lib-ui gets no `next` dependency.
 - [ ] Optional, in production: the browser cookie's Expires date should be earlier than
       `auth.sessions.expires_at` for the same session. Not needed to go on.
 
-### Phase 1: Helper in lib-ui ❌
-- [ ] `src/auth/middleware.js`: `renewSessionCookie(request, response, { auth_url, cookie_prefix, max_age_sec })`, `// @ts-check` + JSDoc
-- [ ] `package.json` exports: `"./auth/middleware": "./src/auth/middleware.js"`
-- [ ] `tests/auth/middleware.test.js` (node --test, mocked `fetch`), added to `test:unit`:
+### Phase 1: Helper in lib-ui ✅
+- [x] `src/auth/middleware.js`: `renewSessionCookie(request, response, { auth_url, cookie_prefix, max_age_sec })`, `// @ts-check` + JSDoc
+- [x] `package.json` exports: `"./auth/middleware": "./src/auth/middleware.js"`
+- [x] `tests/auth/middleware.test.js` (node --test, mocked `fetch`, 11 tests, all pass), added to `test:unit`:
   - marker present → no fetch, response untouched
   - no marker, 200 with `Set-Cookie` → cookies copied and marker set
   - forwards only `session_token`, keeping the `__Secure-` prefix, never `session_data`
   - 5xx / network error / timeout → no cookies, no marker, no throw
   - 200 with expiring cookies (dead session) → copied as-is
-- [ ] Answer the two open questions (env var at runtime, `getSetCookie` in middleware)
-- [ ] README / docs: one section on the subpath and how to call it
-- [ ] CHANGELOG, release `0.16.0`, tag `v0.16.0`
+- [x] Docs: an "Auth" entry in `CLAUDE.md`, next to the Analytics and Docs subpaths. The README
+      lists no subpaths, so nothing was added there.
+- [x] CHANGELOG and `package.json` set to `0.16.0`. The `v0.16.0` tag waits for the Phase 2
+      local check, which tests the runtime questions in a real Next middleware.
+- Note: `tests/docs/*` fail on this Mac because `gray-matter` is missing from local
+  `node_modules`. They failed before this change too.
 
 ### Phase 2: First app, timelog (internalops.ai) ❌
+- [ ] Answer the open questions in timelog's real middleware with `next build && next start`:
+      env var at runtime, `getSetCookie` and `AbortSignal.timeout` in the edge runtime
+- [ ] Tag lib-ui `v0.16.0` (or fix first and release from there)
 - [ ] Bump `@fob/lib-ui` to `v0.16.0`
 - [ ] `src/middleware.js`: call `renewSessionCookie` after the redirect check, with prefix `internalops`
 - [ ] Local check with console.internalops.ai at a short session (temporarily, not committed:

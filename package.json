@@ -1,7 +1,7 @@
 {
   "name": "@fob/lib-ui",
   "type": "module",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Shared UI component library for Fobrix applications",
   "main": "src/index.js",
   "module": "src/index.js",
@@ -10,6 +10,7 @@
     "./package.json": "./package.json",
     "./umami": "./src/umami/index.js",
     "./umami/server": "./src/umami/server.js",
+    "./auth/middleware": "./src/auth/middleware.js",
     "./docs": "./src/docs/index.js",
     "./primitives/*": "./src/primitives/*.jsx",
     "./primitives/data-table/*": "./src/primitives/data-table/*.jsx",
@@ -29,7 +30,7 @@
     "storybook:test": "test-storybook --verbose --junit",
     "storybook:test:ci": "concurrently -k -s first -n \"SB,TEST\" -c \"magenta,blue\" \"npm run storybook:build && npm run storybook:serve\" \"wait-on tcp:6006 && npm run storybook:test\"",
     "test:components": "npm run storybook:test:ci",
-    "test:unit": "node --test tests/umami/*.test.js tests/docs/*.test.js"
+    "test:unit": "node --test tests/umami/*.test.js tests/docs/*.test.js tests/auth/*.test.js"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
