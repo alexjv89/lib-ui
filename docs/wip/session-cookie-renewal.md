@@ -1,6 +1,6 @@
 # Renew the Session Cookie from Every App
 
-## Status: IN PROGRESS (~50%)
+## Status: IN PROGRESS (~80%)
 ## Priority: P2: users who rarely open console are signed out every 14 days, even while using the apps daily; signing in again works
 ## Bet: none
 
@@ -168,24 +168,28 @@ as arguments, so lib-ui gets no `next` dependency.
 - [ ] Ship (CI, deploy, smoke check): pushed with the rest at the end of Phase 3. Then confirm the next day in production that the cookie's
       Expires date has moved forward
 
-### Phase 3: Roll out to the other apps ❌
-Each app: bump lib-ui, add the call, ship. Apps already on `v0.15.0` take a one-minor bump:
-- [ ] app-template (so new apps start with it)
-- [ ] ledger, txn, statements, documents, mail, mdm, snapshots, tally, vendors, assistant (finopsbricks)
-- [ ] tne.internalops.ai (internalops)
+### Phase 3: Roll out to the other apps 🔄
+Each app: fast-forwarded to origin, added the call just before the final `NextResponse.next()`
+(after the "no cookie → login" check), ran `npm install github:finopsbricks/lib-ui#v0.16.0`
+(the lockfile change is only the lib-ui pin), and `next build` + eslint pass locally (2026-12-11).
+- [x] app-template (`ba2ef44`, so new apps start with it)
+- [x] ledger `c158d8a`, txn `0cdd85c9`, statements `954c84e1`, documents `4e0ac5f`, mail `40e3715`,
+      mdm `8e6ca00`, snapshots `44718cb`, tally `803e49b`, vendors `09370ba`, assistant `f55f866`
+- [x] orchestrator `7fcb10f1` (from v0.12.1: the only behavior change since then is `AppLauncher`
+      with `orgId`, which orchestrator doesn't use)
+- [x] tne.internalops.ai `9efe91f` (prefix `internalops`)
+- [ ] Push all, plus timelog, and watch CI + Deploy Main per app; smoke check each production app
+- [ ] gst-india: **not done**. The folder has no `.git`, so there's no repo to ship from here.
+      Find where its repo lives, then apply the same change.
 
-Older pins, review the lib-ui CHANGELOG since the pin before bumping:
-- [ ] orchestrator (v0.12.1)
-- [ ] gst-india (v0.9.3; its middleware differs: 50 lines, read it first)
-
-Skip:
+Skipped:
 - console.finopsbricks.com, console.internalops.ai (they issue the cookie)
 - finopsbricks.com, internalops.ai, fob-watch, tally-sync (no sign-in middleware)
 - timelog-ready-time-range (looks like a copy of timelog: confirm, then delete or ignore)
 
-### Phase 4: Close ❌
+### Phase 4: Close 🔄
 - [ ] Two weeks after Phase 3, confirm with Alex that no unexpected sign-ins have happened
-- [ ] Update `docs/guides/integrate-nextjs-app.md` in both consoles: new apps call the helper
+- [x] Update `docs/guides/integrate-nextjs-app.md` in both consoles: new apps call the helper (console.finopsbricks.com `2e90596`, console.internalops.ai `3dbc20e`)
 - [ ] Delete this WIP
 
 ## Related Files
