@@ -15,6 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.16.1] - 2026-12-11
+
+### Changed
+- The repo moved from `finopsbricks/lib-ui` to `alexjv89/lib-ui`. Install with
+  `npm install github:alexjv89/lib-ui#v0.16.1`. The package name stays `@fob/lib-ui`, so imports
+  don't change. GitHub redirects the old URL, so existing specs and lockfiles still install.
+- `package.json` `description`, `author` and `repository` no longer say Fobrix or FinOpsBricks.
+
+### Removed
+- The package's dependency on itself (`"@fob/lib-ui": "github:finopsbricks/lib-ui"`), which put an old
+  copy of lib-ui and its Amplitude packages in this repo's own lockfile.
+
 ## [0.16.0] - 2026-12-11
 
 ### Added
