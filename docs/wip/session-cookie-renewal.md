@@ -1,6 +1,6 @@
 # Renew the Session Cookie from Every App
 
-## Status: IN PROGRESS (~30%)
+## Status: IN PROGRESS (~50%)
 ## Priority: P2: users who rarely open console are signed out every 14 days, even while using the apps daily; signing in again works
 ## Bet: none
 
@@ -144,7 +144,7 @@ as arguments, so lib-ui gets no `next` dependency.
 - Note: `tests/docs/*` fail on this Mac because `gray-matter` is missing from local
   `node_modules`. They failed before this change too.
 
-### Phase 2: First app, timelog (internalops.ai) ❌
+### Phase 2: First app, timelog (internalops.ai) 🔄
 - [x] Answered the open questions in timelog's real middleware (`next build && next start`,
       Next 15.5.14, helper copied into `node_modules` before the tag existed):
   - `process.env.AUTH_SERVICE_URL` is read at runtime. The bundle keeps the reference, and
@@ -159,13 +159,13 @@ as arguments, so lib-ui gets no `next` dependency.
   - Console unreachable: the protected page waited 2.0 s, set nothing and rendered. Unprotected
     pages are unaffected.
 - [x] Tag lib-ui `v0.16.0`
-- [ ] Bump `@fob/lib-ui` to `v0.16.0`
-- [ ] `src/middleware.js`: call `renewSessionCookie` after the redirect check, with prefix `internalops`
-- [ ] Local check with console.internalops.ai at a short session (temporarily, not committed:
-      `EXPIRES_IN` 10 min, `UPDATE_AGE` 1 min, helper `max_age_sec: 60`): sign in, use timelog
-      for longer than 10 min without opening console, and confirm you stay signed in and the
-      cookie's Expires moves forward
-- [ ] Ship (CI, deploy, smoke check), then confirm the next day in production that the cookie's
+- [x] Bump `@fob/lib-ui` to `v0.16.0`. Use `npm install github:finopsbricks/lib-ui#v0.16.0`:
+      editing `package.json` and running `npm install` updates the lockfile pin but leaves 0.15.0
+      installed
+- [x] `src/middleware.js`: call `renewSessionCookie` just before the final `NextResponse.next()`, with prefix `internalops` (timelog `57ba250`); build and lint pass
+- [x] Local check: done above by aging the session in the database instead of shortening the
+      session config. That tests the same refresh path with no temporary code changes.
+- [ ] Ship (CI, deploy, smoke check): pushed with the rest at the end of Phase 3. Then confirm the next day in production that the cookie's
       Expires date has moved forward
 
 ### Phase 3: Roll out to the other apps ❌
