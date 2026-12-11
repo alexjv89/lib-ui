@@ -12,7 +12,11 @@ Problems noticed while working in lib-ui. Format and triage:
 | [statements renders its own copy of `AppBreadcrumbs`](statements-own-breadcrumbs-copy.md) | P3 | statements | Copy changes across by hand |
 | [Tally's link page lists every org](tally-link-lists-every-org.md) | P3 | tally | Turn Tally on for the org |
 | [Apps' `/orgs` page: heavy empty state, broken at 375px](orgs-page-empty-state-and-phone-layout.md) | P3 | app-template, template-based apps | None needed |
+| [Theme scoping not yet checked signed in, in production](theme-scope-signed-in-check-in-production.md) | P3 | lib-ui, if a check fails | None needed |
+| [assistant's home page links to `/docs`, which doesn't exist](assistant-docs-links-404.md) | P3 | assistant | None |
 | [App launcher tiles repeat letters](app-launcher-monograms-repeat.md) | P4 | console, lib-ui | Read the label |
+| [`Toaster` ignores the forced light theme on public pages](lib-ui-toaster-ignores-forced-theme.md) | P4 | lib-ui | None needed (no toasts on public pages) |
+| [About 20 apps still install `@fob/lib-ui` from git tags](apps-still-on-fob-lib-ui.md) | P4 | each app | None needed (pins still install) |
 
 ## Worked As Designed
 

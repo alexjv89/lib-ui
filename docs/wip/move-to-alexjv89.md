@@ -132,7 +132,8 @@ keep importing `@fob/lib-ui`.
 - [x] Smoke check: all 14 deployed apps and design.echoalex.com return 200, and a `/_next/static`
       asset loads on each
 
-### Phase 4 (only if chosen): Rename the package: not chosen (option B)
+### Phase 4: Rename the package ✅
+- Done after all (Alex, 2026-12-12): 0.17.0 is `@alexjv89/lib-ui` on npm, and 11 FinOpsBricks apps moved to it. The rest: `docs/issues/apps-still-on-fob-lib-ui.md`
 
 ## Leftovers
 
