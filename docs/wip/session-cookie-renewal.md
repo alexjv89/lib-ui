@@ -1,6 +1,6 @@
 # Renew the Session Cookie from Every App
 
-## Status: NOT STARTED
+## Status: IN PROGRESS (~10%)
 ## Priority: P2: users who rarely open console are signed out every 14 days, even while using the apps daily; signing in again works
 ## Bet: none
 
@@ -117,12 +117,16 @@ as arguments, so lib-ui gets no `next` dependency.
 
 ## Implementation Phases
 
-### Phase 0: Confirm the cause ❌
-- [ ] In a browser on a FinOpsBricks app, read `__Secure-finopsbricks.session_token`'s Expires
-      date. Expected: 14 days after the last sign-in or console visit, not after last use.
-- [ ] Compare with that user's `auth.sessions.expiresAt`. Expected: later than the cookie's
-      Expires date (the database slid forward and the cookie didn't).
-- [ ] If they match (both 14 days from last use), stop: the cause is something else.
+### Phase 0: Confirm the cause ✅
+- [x] Reproduced against a local console.internalops.ai (2026-12-11, test user
+      `session-test@example.com` in `internalops_console_dev`): signed in, which set
+      `session_token` with `Max-Age=1209600`. Then moved the session's `expires_at` to 11 days
+      ahead to make it 3 days old, and called `get-session` the way `auth()` does, forwarding only
+      `session_token`. Console answered 200, moved `expires_at` to 14 days from now, and sent
+      `Set-Cookie: internalops.session_token=…; Max-Age=1209599` plus `session_data`. Only the
+      caller receives that header, and `auth()` drops it.
+- [ ] Optional, in production: the browser cookie's Expires date should be earlier than
+      `auth.sessions.expires_at` for the same session. Not needed to go on.
 
 ### Phase 1: Helper in lib-ui ❌
 - [ ] `src/auth/middleware.js`: `renewSessionCookie(request, response, { auth_url, cookie_prefix, max_age_sec })`, `// @ts-check` + JSDoc
