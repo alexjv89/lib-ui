@@ -1,13 +1,13 @@
 # Move lib-ui from finopsbricks to alexjv89
 
-## Status: EVALUATION
+## Status: IN PROGRESS (~40%)
 ## Priority: P4: no user is affected; it decides who owns the library, and nothing is broken today
 ## Bet: none
 
-Decide whether `lib-ui` should move from the `finopsbricks` GitHub org to Alex's own account (`alexjv89`),
+Move `lib-ui` from the `finopsbricks` GitHub org to Alex's own account (`alexjv89`),
 so it becomes Alex's personal UI kit (his coding pattern) that FinOpsBricks, InternalOps, Assembly Line
 and his professional work all use, instead of a FinOpsBricks library the others borrow. Nothing has
-moved yet. This file holds the facts, the options and the open decisions.
+The repo moved to `alexjv89/lib-ui` on 2026-12-11 (option B); the folder and the consumers' URLs are next.
 
 ---
 
@@ -81,30 +81,32 @@ keep importing `@fob/lib-ui`.
 
 ## Decisions for Alex
 
-- [ ] Does FinOpsBricks (the company) need to agree to the transfer? Who signs off?
-- [ ] Option A, B, C or D?
-- [ ] If moving: GitHub name (`alexjv89/lib-ui` or something new, e.g. `alexjv89/ui-kit`)?
+- [x] Does FinOpsBricks (the company) need to agree? No: Alex's to decide (2026-12-11)
+- [x] Option A, B, C or D? **B**: move, keep `@fob/lib-ui`
+- [x] GitHub name: `alexjv89/lib-ui`
 - [ ] Keep `docs/wip/` and `docs/issues/` about FinOpsBricks apps in this repo, or move them to the apps
       or a FinOpsBricks handbook? (They're already public; this is about what a personal repo should hold.)
 - [ ] Should `lib-worker` (also public, also used beyond FinOpsBricks?) get the same evaluation?
 
 ## Implementation Phases
 
-### Phase 0: Evaluate 🔄
+### Phase 0: Evaluate ✅
 - [x] Inventory consumers, pins and branding (above)
-- [ ] Alex decides the questions above
-- [ ] Confirm the GitHub transfer redirect works for `npm ci` with a `github:` spec and a `git+ssh` lockfile
-      (try in one app's CI before relying on it)
+- [x] Alex decides the questions above (see Decisions)
+- [x] Confirm the redirect after the transfer: `git ls-remote` on the old SSH and HTTPS URLs returns
+      `v0.16.0`, and `npm pack github:finopsbricks/lib-ui#v0.16.0` installs it. Each app's next CI run
+      (`npm ci` from a `git+ssh` lockfile) is the last check
 
-### Phase 1: Transfer the repo (Option B) ❌
-- [ ] Transfer `finopsbricks/lib-ui` → `alexjv89/lib-ui` in GitHub settings (keeps stars, issues, tags,
-      redirects)
-- [ ] Check GitHub Actions still run and any secrets or deploy keys came across
-- [ ] Update `git remote` on both machines (sync with `sync.sh`)
-- [ ] `package.json`: `repository.url`, `description`, `author`; drop the self-dependency
-- [ ] Remove "Fobrix" branding: `README.md`, `.storybook/manager.js`, JSDoc example URLs where they read
-      as FinOpsBricks-only
-- [ ] Release a patch (`v0.16.1`) from the new home
+### Phase 1: Transfer the repo (Option B) 🔄
+- [x] Transfer `finopsbricks/lib-ui` → `alexjv89/lib-ui` (`gh api .../transfer`; still public, tags kept)
+- [x] Before transfer: no repo secrets, variables, deploy keys or webhooks; `ci.yml` reads no secrets
+- [ ] GitHub Actions run green on the first push from the new home
+- [x] Update `git remote` (`.git/config` syncs to Linux with `sync.sh`)
+- [x] `package.json`: `repository.url`, `description`, `author`; drop the self-dependency (and the old
+      lib-ui copy and Amplitude packages it kept in the lockfile; unit tests and Storybook build pass)
+- [x] Remove "Fobrix" branding: `README.md` (and its stale `cashflowy/lib-ui` URLs), `.storybook/manager.js`.
+      JSDoc examples like `console.finopsbricks.com` stay: those components serve that platform
+- [ ] Release a patch (`v0.16.1`) from the new home: version and CHANGELOG done; tag and push
 
 ### Phase 2: Move the local folder ❌
 - [ ] `~/ec2code/finopsbricks/lib/lib-ui` → `~/ec2code/alex/lib-ui` (on the Mac, then sync)
