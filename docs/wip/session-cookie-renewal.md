@@ -112,10 +112,8 @@ as arguments, so lib-ui gets no `next` dependency.
   since the apps carry the renewal once this ships. Revisit if it comes up.
 - **Revocation lag:** apps still trust the cookie for up to 5 minutes (cookie cache). The behavior
   stays the same.
-- **The marker cookie lacks `Secure` in production.** The helper decides from `request.url`, and
-  behind the TLS proxy that URL is `http:`. The marker only holds `1` and protects nothing. Fix it
-  with the next lib-ui change (read `x-forwarded-proto`, or set `Secure` unless the host is
-  localhost); it isn't worth redeploying 14 apps for.
+- **The marker cookie lacks `Secure` in production.** Tracked separately in
+  [session-marker-secure.md](session-marker-secure.md).
 - **Different lib-ui pins per app** (0.9.1 to 0.15.0): an app on an old pin gets every change
   since its pin when it upgrades. This is handled per app in Phase 3, not fixed in general.
 
