@@ -1,8 +1,8 @@
 {
   "name": "@fob/lib-ui",
   "type": "module",
-  "version": "0.16.0",
-  "description": "Shared UI component library for Fobrix applications",
+  "version": "0.16.1",
+  "description": "Alex J V's React UI kit: shadcn/ui primitives, data tables, docs engine and app layouts for Next.js and Tailwind 4",
   "main": "src/index.js",
   "module": "src/index.js",
   "exports": {
@@ -38,7 +38,6 @@
   },
   "dependencies": {
     "@bprogress/next": "^3.0.0",
-    "@fob/lib-ui": "github:finopsbricks/lib-ui",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-avatar": "^1.1.10",
@@ -97,7 +96,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git@github.com:finopsbricks/lib-ui.git"
+    "url": "git+https://github.com/alexjv89/lib-ui.git"
   },
   "keywords": [
     "react",
@@ -106,6 +105,6 @@
     "shadcn",
     "tailwind"
   ],
-  "author": "Fobrix",
+  "author": "Alex J V",
   "license": "MIT"
 }

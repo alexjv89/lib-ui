@@ -1,11 +1,11 @@
 # @fob/lib-ui
 
-Shared UI component library for Fobrix applications (engine.fobrix.com, statements.finopsbricks.com).
+Alex J V's React UI kit (shadcn/ui primitives, data tables, docs engine and app layouts for Next.js and Tailwind 4), used by FinOpsBricks, InternalOps and Assembly Line apps.
 
 ## Installation
 
 ```bash
-npm install github:cashflowy/lib-ui
+npm install github:alexjv89/lib-ui#v0.16.1
 ```
 
 ## Usage
@@ -54,7 +54,7 @@ Your app must have Tailwind configured with the same CSS variables used by shadc
 
 ```bash
 # Clone
-git clone git@github.com:cashflowy/lib-ui.git
+git clone git@github.com:alexjv89/lib-ui.git
 
 # Install dependencies
 npm install

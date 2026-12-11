@@ -3,7 +3,7 @@ import { create } from 'storybook/theming/create';
 
 const theme = create({
   base: 'light',
-  brandTitle: 'SB / Fobrix UI',
+  brandTitle: 'SB / lib-ui',
 });
 
 addons.setConfig({
