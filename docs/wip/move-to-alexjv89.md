@@ -1,6 +1,6 @@
 # Move lib-ui from finopsbricks to alexjv89
 
-## Status: IN PROGRESS (~40%)
+## Status: IN PROGRESS (~45%)
 ## Priority: P4: no user is affected; it decides who owns the library, and nothing is broken today
 ## Bet: none
 
@@ -97,18 +97,21 @@ keep importing `@fob/lib-ui`.
       `v0.16.0`, and `npm pack github:finopsbricks/lib-ui#v0.16.0` installs it. Each app's next CI run
       (`npm ci` from a `git+ssh` lockfile) is the last check
 
-### Phase 1: Transfer the repo (Option B) 🔄
+### Phase 1: Transfer the repo (Option B) ✅
 - [x] Transfer `finopsbricks/lib-ui` → `alexjv89/lib-ui` (`gh api .../transfer`; still public, tags kept)
 - [x] Before transfer: no repo secrets, variables, deploy keys or webhooks; `ci.yml` reads no secrets
-- [ ] GitHub Actions run green on the first push from the new home
+- [x] GitHub Actions run green on the first push from the new home (run on `5fe110d`)
 - [x] Update `git remote` (`.git/config` syncs to Linux with `sync.sh`)
 - [x] `package.json`: `repository.url`, `description`, `author`; drop the self-dependency (and the old
       lib-ui copy and Amplitude packages it kept in the lockfile; unit tests and Storybook build pass)
 - [x] Remove "Fobrix" branding: `README.md` (and its stale `cashflowy/lib-ui` URLs), `.storybook/manager.js`.
       JSDoc examples like `console.finopsbricks.com` stay: those components serve that platform
-- [ ] Release a patch (`v0.16.1`) from the new home: version and CHANGELOG done; tag and push
+- [x] Release a patch (`v0.16.1`) from the new home: tagged and pushed
 
 ### Phase 2: Move the local folder ❌
+- Scope (grep on 2026-12-11, `_suspended` excluded): about 35 repos mention `finopsbricks/lib/lib-ui` or
+  `finopsbricks/lib-ui` in docs, `CLAUDE.md` or `package.json`; most are app `CLAUDE.md` files and
+  specs, which Phase 3 touches anyway
 - [ ] `~/ec2code/finopsbricks/lib/lib-ui` → `~/ec2code/alex/lib-ui` (on the Mac, then sync)
 - [ ] Update `device-setup/unison/ec2code-all.prf` and `what-to-sync.md`
 - [ ] Update path references: this repo's `CLAUDE.md`, the global `CLAUDE.md`, `engineering-standards/ui/`,
