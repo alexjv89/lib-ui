@@ -145,9 +145,20 @@ as arguments, so lib-ui gets no `next` dependency.
   `node_modules`. They failed before this change too.
 
 ### Phase 2: First app, timelog (internalops.ai) ❌
-- [ ] Answer the open questions in timelog's real middleware with `next build && next start`:
-      env var at runtime, `getSetCookie` and `AbortSignal.timeout` in the edge runtime
-- [ ] Tag lib-ui `v0.16.0` (or fix first and release from there)
+- [x] Answered the open questions in timelog's real middleware (`next build && next start`,
+      Next 15.5.14, helper copied into `node_modules` before the tag existed):
+  - `process.env.AUTH_SERVICE_URL` is read at runtime. The bundle keeps the reference, and
+    starting with a different value took effect without a rebuild.
+  - `getSetCookie()` and `AbortSignal.timeout` work in the middleware runtime.
+  - A session 3 days old, no marker: the response carried the renewed `session_token`
+    (`Max-Age=1209599`, `Domain=localhost`), `session_data`, and the marker. The database
+    `expires_at` moved to 14 days from now.
+  - Marker present: the middleware set no cookies.
+  - Unknown token: console answered 200 with no cookies, the marker was set, and the page sent
+    the user to sign in as before.
+  - Console unreachable: the protected page waited 2.0 s, set nothing and rendered. Unprotected
+    pages are unaffected.
+- [x] Tag lib-ui `v0.16.0`
 - [ ] Bump `@fob/lib-ui` to `v0.16.0`
 - [ ] `src/middleware.js`: call `renewSessionCookie` after the redirect check, with prefix `internalops`
 - [ ] Local check with console.internalops.ai at a short session (temporarily, not committed:
