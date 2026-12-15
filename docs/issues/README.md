@@ -16,7 +16,7 @@ Problems noticed while working in lib-ui. Format and triage:
 | [assistant's home page links to `/docs`, which doesn't exist](assistant-docs-links-404.md) | P3 | assistant | None |
 | [App launcher tiles repeat letters](app-launcher-monograms-repeat.md) | P4 | console, lib-ui | Read the label |
 | [`Toaster` ignores the forced light theme on public pages](lib-ui-toaster-ignores-forced-theme.md) | P4 | lib-ui | None needed (no toasts on public pages) |
-| [About 20 apps still install `@fob/lib-ui` from git tags](apps-still-on-fob-lib-ui.md) | P4 | each app | None needed (pins still install) |
+| [gst-india and the suspended apps still install `@fob/lib-ui` from git tags](apps-still-on-fob-lib-ui.md) | P4 | gst-india, `_suspended` | None needed (pins still install) |
 
 ## Worked As Designed
 

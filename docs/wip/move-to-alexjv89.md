@@ -1,6 +1,6 @@
 # Move lib-ui from finopsbricks to alexjv89
 
-## Status: IN PROGRESS (~95%): leftovers below
+## Status: IN PROGRESS (~97%): every live app moved and committed (2026-12-15); push (Phase 5) and leftovers below
 ## Priority: P4: no user is affected; it decides who owns the library, and nothing is broken today
 ## Bet: none
 
@@ -133,14 +133,42 @@ keep importing `@fob/lib-ui`.
       asset loads on each
 
 ### Phase 4: Rename the package ✅
-- Done after all (Alex, 2026-12-12): 0.17.0 is `@alexjv89/lib-ui` on npm, and 11 FinOpsBricks apps moved to it. The rest: `docs/issues/apps-still-on-fob-lib-ui.md`
+- Done after all (Alex, 2026-12-12): 0.17.0 is `@alexjv89/lib-ui` on npm, and 11 FinOpsBricks apps moved to it
+- [x] The other 13 live apps moved on 2026-12-15 (Alex: commit, don't push). Each is one local commit, synced
+      to Linux; no tracked code, config or lockfile names `@fob/lib-ui` or `finopsbricks/lib-ui`.
+      console.finopsbricks `5641d57`, finopsbricks.com `7f4bc27`, fob-watch `85554db`, mdm `849f80b`,
+      internalops.ai `b72a9d8`, assemblyline.sh `04cd6a5`, control-room `1a7c73c`, orchestrator.assemblyline.sh
+      `5f691644`, timelog `ed9fd3f`, tne `9caf584`, console.internalops (see Leftovers), timelog-ready-time-range
+      `578274f` (branch `ready-time-range`, also took main's Amplitude → Umami change), design-standards `64b63d4`
+- Gst-india and the suspended apps stay on the old URL: `docs/issues/apps-still-on-fob-lib-ui.md`
+
+### Phase 5: Push the 13 apps ❌
+Each push goes through `ship`, on Alex's go-ahead. Before pushing:
+- [ ] mdm: 31 tests in `tests/middleware.test.js` fail, on `main` too (`8e6ca00` made `middleware` async; the
+      test doesn't `await` it). CI skipped the unit job since 2026-12-10; this commit makes it run. Fix as
+      statements did in `da7f8dfc`
+- [ ] tne: 25 tests in `tests/middleware.test.js` fail for the same reason, before this change too. Fix as
+      app-template did in `459bd80`
+- [ ] orchestrator.assemblyline.sh: 3 commits behind `origin/main`, which change `package.json` and the
+      lockfile (sharp, Next, better-auth). Rebase, keep origin's versions, re-run
+      `npm install @alexjv89/lib-ui@0.17.0`, rebuild
+- [ ] timelog: 1 jest test fails only under the Mac's `en_IN` locale (`5:07 pm`); CI runs `en_US`
+- [ ] design-standards jumps 0.9.3 → 0.17.0 and Radix moved up: a visual check of the examples (ux-designer)
+- [ ] fob-watch, control-room: Next 16.4.2's advisory check fails every second build (`SecurityFatalError`);
+      the build itself passes. A Next upgrade is its own task
 
 ## Leftovers
 
 - [ ] `gst-india.finopsbricks.com`: no `.git` on the Mac; `package.json` still says
       `github:finopsbricks/lib-ui#v0.9.3` (works through the redirect). Change it where its repo lives
 - [ ] `internalops/apps/timelog-ready-time-range`: committed on its local `ready-time-range` branch
-      (`81fe18e`), not pushed (no upstream)
+      (`81fe18e`, then `578274f`), not pushed (no upstream). Its lockfile will conflict with main's on merge
+- [ ] console.internalops: the first commit (`f1cb58c`) moved Radix dialog/select to 1.3.4/2.4.4, which broke
+      Select-inside-Dialog story tests in console.finopsbricks; being redone keeping the old Radix
+- [ ] Radix dialog 1.3.4 / select 2.4.4 (app-template, design-standards): after a Select closes inside a
+      Dialog the dialog stays `aria-hidden`. Check in lib-ui before any app takes a fresh Radix
+- [ ] tne `CLAUDE.md` lines 35 and 94 still name `@fob/lib-ui`: the file has someone else's uncommitted edits
+- [ ] fob-watch and control-room `CLAUDE.md` say they don't use lib-ui; both use `DataTable`
 - [ ] Had others' uncommitted edits, so not changed: `app-template/CLAUDE.md`,
       `app-template/docs/wip/sm-phone-desktop-line-rollout.md`, `tne.internalops.ai/CLAUDE.md`
 - [ ] `_suspended` apps keep `finopsbricks/lib-ui`; change when one is revived
