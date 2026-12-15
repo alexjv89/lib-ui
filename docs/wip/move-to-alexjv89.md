@@ -169,6 +169,13 @@ Each push goes through `ship`, on Alex's go-ahead. Before pushing:
       for the length of `SelectContent`'s exit animation (Radix Select 2.3.0 keeps the content mounted
       while it plays). Fixed in 0.17.1: no exit animation (CHANGELOG 0.17.1, story `AfterPickingFromASelect`).
       Apps moved to 0.17.1 on a fresh Radix: see the next line
+- [ ] Publish 0.17.1 (`npm login`, then `npm publish` in lib-ui; tag `v0.17.1` is pushed), then move
+      console.finopsbricks, console.internalops, app-template and design-standards to `^0.17.1` with a
+      fresh Radix (commit, don't push). Checked 2026-12-15 with 0.17.1's `select.jsx` on dialog 1.3.4 /
+      select 2.4.4: both consoles 76/76 stories (console.finopsbricks failed 8 OrgMembers stories
+      without it), app-template 16/16, design-standards' phone filter dialog exposed right after a pick
+      (`aria-hidden` for ~450 ms without it). The Radix update changes only Radix, `@floating-ui/*`,
+      and drops `aria-hidden` and `use-sync-external-store`
 - [ ] tne `CLAUDE.md` lines 35 and 94 still name `@fob/lib-ui`: the file has someone else's uncommitted edits
 - [ ] fob-watch and control-room `CLAUDE.md` say they don't use lib-ui; both use `DataTable`
 - [ ] Had others' uncommitted edits, so not changed: `app-template/CLAUDE.md`,
