@@ -138,7 +138,7 @@ keep importing `@fob/lib-ui`.
       to Linux; no tracked code, config or lockfile names `@fob/lib-ui` or `finopsbricks/lib-ui`.
       console.finopsbricks `5641d57`, finopsbricks.com `7f4bc27`, fob-watch `85554db`, mdm `849f80b`,
       internalops.ai `b72a9d8`, assemblyline.sh `04cd6a5`, control-room `1a7c73c`, orchestrator.assemblyline.sh
-      `5f691644`, timelog `ed9fd3f`, tne `9caf584`, console.internalops (see Leftovers), timelog-ready-time-range
+      `5f691644`, timelog `ed9fd3f`, tne `9caf584`, console.internalops `0ce1e52`, timelog-ready-time-range
       `578274f` (branch `ready-time-range`, also took main's Amplitude → Umami change), design-standards `64b63d4`
 - Gst-india and the suspended apps stay on the old URL: `docs/issues/apps-still-on-fob-lib-ui.md`
 
@@ -152,6 +152,8 @@ Each push goes through `ship`, on Alex's go-ahead. Before pushing:
 - [ ] orchestrator.assemblyline.sh: 3 commits behind `origin/main`, which change `package.json` and the
       lockfile (sharp, Next, better-auth). Rebase, keep origin's versions, re-run
       `npm install @alexjv89/lib-ui@0.17.0`, rebuild
+- [ ] timelog, tne, timelog-ready-time-range: lockfiles moved some deps up a minor version (Radix
+      dialog/select unchanged). Storybook builds pass, but `storybook:test:ci` (which CI runs) wasn't run
 - [ ] timelog: 1 jest test fails only under the Mac's `en_IN` locale (`5:07 pm`); CI runs `en_US`
 - [ ] design-standards jumps 0.9.3 → 0.17.0 and Radix moved up: a visual check of the examples (ux-designer)
 - [ ] fob-watch, control-room: Next 16.4.2's advisory check fails every second build (`SecurityFatalError`);
@@ -163,10 +165,9 @@ Each push goes through `ship`, on Alex's go-ahead. Before pushing:
       `github:finopsbricks/lib-ui#v0.9.3` (works through the redirect). Change it where its repo lives
 - [ ] `internalops/apps/timelog-ready-time-range`: committed on its local `ready-time-range` branch
       (`81fe18e`, then `578274f`), not pushed (no upstream). Its lockfile will conflict with main's on merge
-- [ ] console.internalops: the first commit (`f1cb58c`) moved Radix dialog/select to 1.3.4/2.4.4, which broke
-      Select-inside-Dialog story tests in console.finopsbricks; being redone keeping the old Radix
 - [ ] Radix dialog 1.3.4 / select 2.4.4 (app-template, design-standards): after a Select closes inside a
-      Dialog the dialog stays `aria-hidden`. Check in lib-ui before any app takes a fresh Radix
+      Dialog the dialog stays `aria-hidden`. Check in lib-ui before any app takes a fresh Radix.
+      console.internalops' first commit `f1cb58c` hit it (14 story tests); `0ce1e52` keeps the old Radix
 - [ ] tne `CLAUDE.md` lines 35 and 94 still name `@fob/lib-ui`: the file has someone else's uncommitted edits
 - [ ] fob-watch and control-room `CLAUDE.md` say they don't use lib-ui; both use `DataTable`
 - [ ] Had others' uncommitted edits, so not changed: `app-template/CLAUDE.md`,
