@@ -144,11 +144,9 @@ keep importing `@fob/lib-ui`.
 
 ### Phase 5: Push the 13 apps ❌
 Each push goes through `ship`, on Alex's go-ahead. Before pushing:
-- [ ] mdm: 31 tests in `tests/middleware.test.js` fail, on `main` too (`8e6ca00` made `middleware` async; the
-      test doesn't `await` it). CI skipped the unit job since 2026-12-10; this commit makes it run. Fix as
-      statements did in `da7f8dfc`
-- [ ] tne: 25 tests in `tests/middleware.test.js` fail for the same reason, before this change too. Fix as
-      app-template did in `459bd80`
+- [x] mdm: 31 tests in `tests/middleware.test.js` failed, on `main` too (`8e6ca00` made `middleware` async; the
+      test didn't `await` it). Fixed in `e79d58f`: 243/243 pass. CI's unit job runs again on this push
+- [x] tne: 25 tests failed for the same reason. Fixed in `b3781b4`: 177 pass, 6 skipped (need `TEST_DB`)
 - [ ] orchestrator.assemblyline.sh: 3 commits behind `origin/main`, which change `package.json` and the
       lockfile (sharp, Next, better-auth). Rebase, keep origin's versions, re-run
       `npm install @alexjv89/lib-ui@0.17.0`, rebuild
@@ -175,7 +173,8 @@ Each push goes through `ship`, on Alex's go-ahead. Before pushing:
       `2422aa1` (lib-ui entry only; `storybook:test` 16/16), design-standards `f934f22` (build passes;
       the phone filter dialog stays exposed after a pick)
 - [ ] app-template: `npm ci` fails on HEAD before 0.17.1 too (EUSAGE: the jest `glob`/`minimatch`
-      overrides aren't in the lockfile; a bare `npm install` adds 31 packages). Fix in its own commit
+      overrides aren't in the lockfile; a bare `npm install` adds 31 packages). Seen with Node 22 / npm 10.9.9 on the Mac; CI
+      runs Node 24 and its `npm ci` passes (last 4 CI runs green), so it may be npm-version only. Fix in its own commit
 - [ ] tne `CLAUDE.md` lines 35 and 94 still name `@fob/lib-ui`: the file has someone else's uncommitted edits
 - [ ] fob-watch and control-room `CLAUDE.md` say they don't use lib-ui; both use `DataTable`
 - [ ] Had others' uncommitted edits, so not changed: `app-template/CLAUDE.md`,
