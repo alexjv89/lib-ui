@@ -25,9 +25,9 @@ rest still install `@fob/lib-ui` from `github:` tags, so lib-ui has two names in
 | `finopsbricks/apps/mdm.finopsbricks.com` | `#v0.16.0` |
 | `finopsbricks/apps/tally-sync` | `#v0.13.1`; also `@fob/lib-tally-mirror#v0.6.0`, whose components import `@fob/lib-ui` (v0.7.0 imports `@alexjv89/lib-ui`) |
 | `internalops/apps/console.internalops.ai` | `#v0.10.1` |
-| `internalops/apps/timelog` | `#v0.16.0` |
+| `internalops/apps/timelog.internalops.ai` | `#v0.16.0` |
 | `internalops/apps/tne.internalops.ai` | `#v0.16.0` |
-| `internalops/apps/timelog-ready-time-range` | `#v0.9.1` |
+| `internalops/apps/timelog.internalops.ai-ready-time-range` | `#v0.9.1` |
 | `assemblyline/apps/assemblyline.sh` | `#v0.12.1` |
 | `assemblyline/apps/orchestrator.assemblyline.sh` | `#v0.12.3` |
 | `assemblyline/apps/control-room` | `#v0.9.1` |
