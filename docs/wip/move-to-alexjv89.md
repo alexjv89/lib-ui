@@ -147,11 +147,11 @@ Each push goes through `ship`, on Alex's go-ahead. Before pushing:
 - [x] mdm: 31 tests in `tests/middleware.test.js` failed, on `main` too (`8e6ca00` made `middleware` async; the
       test didn't `await` it). Fixed in `e79d58f`: 243/243 pass. CI's unit job runs again on this push
 - [x] tne: 25 tests failed for the same reason. Fixed in `b3781b4`: 177 pass, 6 skipped (need `TEST_DB`)
-- [ ] orchestrator.assemblyline.sh: 3 commits behind `origin/main`, which change `package.json` and the
-      lockfile (sharp, Next, better-auth). Rebase, keep origin's versions, re-run
-      `npm install @alexjv89/lib-ui@0.17.0`, rebuild
-- [ ] timelog, tne, timelog-ready-time-range: lockfiles moved some deps up a minor version (Radix
-      dialog/select unchanged). Storybook builds pass, but `storybook:test:ci` (which CI runs) wasn't run
+- [x] orchestrator.assemblyline.sh: rebased onto origin (Next 15.5.12, sharp 0.35.6, better-auth 1.4.18), then
+      0.17.1: `1622457b`, `9f098bb0`. Lint, typecheck, jest 693/693, build, stories 362/362
+- [x] design-standards: rebased onto `7fcb568` (Node 24); lockfile rebuilt from origin's, 0.17.1: `908c2f7`.
+      Lint, typecheck, build pass
+- [x] timelog, tne, timelog-ready-time-range: `storybook:test:ci` passes (203/203, 60/60, 183/183) on 0.17.0
 - [ ] timelog: 1 jest test fails only under the Mac's `en_IN` locale (`5:07 pm`); CI runs `en_US`
 - [ ] design-standards jumps 0.9.3 → 0.17.0 and Radix moved up: a visual check of the examples (ux-designer)
 - [ ] fob-watch, control-room: Next 16.4.2's advisory check fails every second build (`SecurityFatalError`);
