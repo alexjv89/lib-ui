@@ -20,6 +20,8 @@ import {
   DialogTrigger,
 } from './dialog';
 import { Button } from './button';
+import { Label } from './label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './select';
 
 const meta = {
   title: 'components/ui/dialog',
@@ -372,6 +374,83 @@ export const WithLongContent = {
 
       const title = within(document.body).getByText('Terms of Service');
       await expect(title).toBeInTheDocument();
+    });
+  },
+};
+
+/**
+ * REGRESSION STORY: After Picking From A Select In The Dialog
+ *
+ * When: User opens a dialog that holds a Select (an access editor), opens the Select,
+ * picks an option, then goes on to save.
+ *
+ * User sees: the dialog's fields and buttons stay usable, and assistive technology can still
+ * reach them: the dialog is not left aria-hidden once the Select closes.
+ *
+ * Guards: from Radix Select 2.3.0 the Select stays mounted while its exit animation plays, and
+ * while it is mounted the dialog is aria-hidden and ignores the pointer. SelectContent has no
+ * exit animation, so the Select unmounts as it closes. See CHANGELOG 0.17.1.
+ */
+export const AfterPickingFromASelect = {
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Edit access</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Edit access for Ravi Kumar</DialogTitle>
+          <DialogDescription>Choose what Ravi can do in each app.</DialogDescription>
+        </DialogHeader>
+        <div className="flex items-center justify-between gap-4 py-2">
+          <Label htmlFor="ledger-role">Ledger</Label>
+          <Select defaultValue="member">
+            <SelectTrigger id="ledger-role" className="w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">No access</SelectItem>
+              <SelectItem value="member">Member</SelectItem>
+              <SelectItem value="admin">Admin</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <DialogFooter>
+          <Button>Save changes</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(window.innerWidth).toBe(1440);
+
+    await step('Open the dialog', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Edit access' }));
+    });
+
+    const dialog = within(await body.findByRole('dialog'));
+
+    await step('Open the Select and pick an option', async () => {
+      await userEvent.click(dialog.getByRole('combobox', { name: 'Ledger' }));
+      await userEvent.click(await body.findByRole('option', { name: 'Admin' }));
+    });
+
+    // No waiting here: the moment the Select closes, the dialog must be usable again.
+    await step('The dialog is exposed as soon as the Select closes', async () => {
+      await expect(body.getByRole('dialog')).not.toHaveAttribute('aria-hidden', 'true');
+      await expect(dialog.getByRole('combobox', { name: 'Ledger' })).toHaveTextContent('Admin');
+      await expect(dialog.getByRole('button', { name: 'Save changes' })).toBeInTheDocument();
+    });
+
+    await step('Open the Select again and close it with Escape', async () => {
+      await userEvent.click(dialog.getByRole('combobox', { name: 'Ledger' }));
+      await body.findByRole('listbox');
+      await userEvent.keyboard('{Escape}');
+      await expect(body.getByRole('dialog')).not.toHaveAttribute('aria-hidden', 'true');
+      await expect(dialog.getByRole('button', { name: 'Save changes' })).toBeInTheDocument();
     });
   },
 };

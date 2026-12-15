@@ -165,9 +165,10 @@ Each push goes through `ship`, on Alex's go-ahead. Before pushing:
       `github:finopsbricks/lib-ui#v0.9.3` (works through the redirect). Change it where its repo lives
 - [ ] `internalops/apps/timelog-ready-time-range`: committed on its local `ready-time-range` branch
       (`81fe18e`, then `578274f`), not pushed (no upstream). Its lockfile will conflict with main's on merge
-- [ ] Radix dialog 1.3.4 / select 2.4.4 (app-template, design-standards): after a Select closes inside a
-      Dialog the dialog stays `aria-hidden`. Check in lib-ui before any app takes a fresh Radix.
-      console.internalops' first commit `f1cb58c` hit it (14 story tests); `0ce1e52` keeps the old Radix
+- [x] Radix dialog 1.3.4 / select 2.4.4: after a Select closed inside a Dialog the dialog was `aria-hidden`
+      for the length of `SelectContent`'s exit animation (Radix Select 2.3.0 keeps the content mounted
+      while it plays). Fixed in 0.17.1: no exit animation (CHANGELOG 0.17.1, story `AfterPickingFromASelect`).
+      Apps moved to 0.17.1 on a fresh Radix: see the next line
 - [ ] tne `CLAUDE.md` lines 35 and 94 still name `@fob/lib-ui`: the file has someone else's uncommitted edits
 - [ ] fob-watch and control-room `CLAUDE.md` say they don't use lib-ui; both use `DataTable`
 - [ ] Had others' uncommitted edits, so not changed: `app-template/CLAUDE.md`,

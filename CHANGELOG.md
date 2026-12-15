@@ -15,6 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.17.1] - 2026-12-15
+
+### Fixed
+- **A Select in a Dialog no longer leaves the dialog hidden after it closes.** From Radix Select
+  2.3.0 the Select's content stays mounted while its exit animation plays, and while it is
+  mounted the Select keeps the rest of the page `aria-hidden` and ignoring the pointer. So for
+  the length of the animation after a pick or Escape, the dialog around it was hidden from
+  screen readers and Testing Library (`Unable to find an accessible element with the role
+  "button"`) and swallowed clicks. A fresh install resolves Select 2.4.x, so apps that moved to
+  0.17.0 had it. `SelectContent` has no exit animation now: it closes at once, as it did on
+  Select before 2.3.0. Regression story: `components/ui/dialog` `AfterPickingFromASelect`.
+
 ## [0.17.0] - 2026-12-11
 
 ### Changed
