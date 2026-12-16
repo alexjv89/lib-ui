@@ -15,10 +15,9 @@ const TIMEOUT_MS = 2000;
  * Only `session_token` is forwarded, never `session_data`, so console reads the database (and
  * renews) instead of answering from its cookie cache.
  *
- * When console finds no session for the cookie (it answers `null`, or 401), the cookie is stale:
- * a rotated secret, a revoked or expired session. Then it deletes `session_token` and
- * `session_data` (plain and `__Secure-` names) on the request's host and on each parent domain,
- * so the copy console set on the shared parent domain is gone, and sets no marker. Never throws:
+ * When console finds no session for the cookie (it answers `null`, or 401), it sets no marker, so
+ * the next request asks again. It does not delete the cookie: the app sends the user to console's
+ * login, and console deletes it on the domain it set it on (its `COOKIE_DOMAIN`). Never throws:
  * on a network error, timeout or other non-2xx answer it leaves `response` untouched and the
  * next request tries again.
  *
@@ -51,19 +50,14 @@ export async function renewSessionCookie(request, response, { auth_url, cookie_p
       cache: 'no-store',
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    const signed_out = auth_response.status === 401
-      || (auth_response.ok && (await auth_response.json()) === null);
-    if (!signed_out && !auth_response.ok) return;
+    if (!auth_response.ok) return;
 
     for (const set_cookie of auth_response.headers.getSetCookie()) {
       response.headers.append('set-cookie', set_cookie);
     }
+    if ((await auth_response.json()) === null) return;
     const url = new URL(request.url);
     const secure = url.protocol === 'https:' ? '; Secure' : '';
-    if (signed_out) {
-      deleteSessionCookies(response, cookie_prefix, url.hostname, secure);
-      return;
-    }
     response.headers.append(
       'set-cookie',
       `${marker_name}=1; Max-Age=${max_age_sec}; Path=/; HttpOnly; SameSite=Lax${secure}`
@@ -73,27 +67,3 @@ export async function renewSessionCookie(request, response, { auth_url, cookie_p
   }
 }
 
-/**
- * Delete the session cookies on `hostname` and on each parent domain above it. The browser sent
- * them, so their domain is one of these; deleting where none exists does nothing.
- * `__Secure-` names only over https, where the browser accepts them.
- *
- * @param {Response} response - Gets one `Set-Cookie` per name and domain
- * @param {string} cookie_prefix - 'finopsbricks' or 'internalops'
- * @param {string} hostname - The request's host, e.g. 'ledger.finopsbricks.com'
- * @param {string} secure - '; Secure' over https, '' otherwise
- * @returns {void}
- */
-function deleteSessionCookies(response, cookie_prefix, hostname, secure) {
-  const names = [`${cookie_prefix}.session_token`, `${cookie_prefix}.session_data`];
-  if (secure) names.push(...names.map((name) => `__Secure-${name}`));
-
-  const labels = hostname.split('.');
-  const parent_domains = labels.slice(1, -1).map((_, i) => `; Domain=.${labels.slice(i + 1).join('.')}`);
-
-  for (const domain of ['', ...parent_domains]) {
-    for (const name of names) {
-      response.headers.append('set-cookie', `${name}=; Max-Age=0${domain}; Path=/; HttpOnly; SameSite=Lax${secure}`);
-    }
-  }
-}

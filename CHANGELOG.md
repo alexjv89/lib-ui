@@ -15,6 +15,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.17.3] - 2026-12-16
+
+### Removed
+- **`renewSessionCookie` no longer deletes a stale session cookie itself.** 0.17.2 deleted it on
+  the host and parent domains taken from `request.url`, which behind nginx is
+  `http://localhost:<port>`, so on production it deleted the wrong cookies. Console already
+  deletes a stale cookie at its login, on the domain it set it on (`COOKIE_DOMAIN`), and every
+  app sends a signed-out user there. When Console finds no session (`null` or a 401), the
+  function now only sets no `session_renewed` marker, so the next request asks again. A valid
+  session works as before. No change for callers.
+
 ## [0.17.2] - 2026-12-16
 
 ### Fixed

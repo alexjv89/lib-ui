@@ -1,7 +1,7 @@
 {
   "name": "@alexjv89/lib-ui",
   "type": "module",
-  "version": "0.17.2",
+  "version": "0.17.3",
   "description": "Alex J V's React UI kit: shadcn/ui primitives, data tables, docs engine and app layouts for Next.js and Tailwind 4",
   "main": "src/index.js",
   "module": "src/index.js",
