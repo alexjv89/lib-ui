@@ -9,11 +9,19 @@ function makeRequest(cookie, url = 'https://ledger.example.com/orgs') {
   return new Request(url, { headers: cookie ? { cookie } : {} });
 }
 
-function authReply(status, set_cookies = []) {
+const SESSION = { session: { id: 's1' }, user: { id: 'u1' } };
+
+function authReply(status, set_cookies = [], body = SESSION) {
   const headers = new Headers();
   for (const set_cookie of set_cookies) headers.append('set-cookie', set_cookie);
-  return new Response('{}', { status, headers });
+  return new Response(JSON.stringify(body), { status, headers });
 }
+
+/** The 8 deletions on https://ledger.finopsbricks.com: 4 names, host-only and .finopsbricks.com. */
+const STALE_DELETIONS = ['', '; Domain=.finopsbricks.com'].flatMap((domain) => [
+  'finopsbricks.session_token', 'finopsbricks.session_data',
+  '__Secure-finopsbricks.session_token', '__Secure-finopsbricks.session_data',
+].map((name) => `${name}=; Max-Age=0${domain}; Path=/; HttpOnly; SameSite=Lax; Secure`));
 
 beforeEach(() => {
   globalThis.fetch = mock.fn(async () => authReply(200, [
@@ -100,10 +108,68 @@ describe('renewSessionCookie()', () => {
   });
 
   it('sets nothing when console answers with an error', async () => {
-    globalThis.fetch = mock.fn(async () => authReply(502));
+    globalThis.fetch = mock.fn(async () => authReply(502, [], { error: 'bad gateway' }));
     const response = new Response(null);
 
     await renewSessionCookie(makeRequest('finopsbricks.session_token=tok'), response, OPTIONS);
+
+    assert.deepEqual(response.headers.getSetCookie(), []);
+  });
+
+  it('deletes a stale cookie on the parent domain and sets no marker when console finds no session', async () => {
+    globalThis.fetch = mock.fn(async () => authReply(200, [], null));
+    const response = new Response(null);
+
+    await renewSessionCookie(
+      makeRequest('__Secure-finopsbricks.session_token=old.badsig; __Secure-finopsbricks.session_data=x', 'https://ledger.finopsbricks.com/orgs'),
+      response,
+      OPTIONS
+    );
+
+    const set_cookies = response.headers.getSetCookie();
+    assert.deepEqual(set_cookies, STALE_DELETIONS);
+    assert.ok(!set_cookies.some((c) => c.includes('session_renewed')));
+  });
+
+  it('deletes the session cookies on a 401 from console', async () => {
+    globalThis.fetch = mock.fn(async () => authReply(401, [], { message: 'Unauthorized' }));
+    const response = new Response(null);
+
+    await renewSessionCookie(makeRequest('__Secure-finopsbricks.session_token=old', 'https://ledger.finopsbricks.com/orgs'), response, OPTIONS);
+
+    assert.deepEqual(response.headers.getSetCookie(), STALE_DELETIONS);
+  });
+
+  it('deletes on every parent domain and only plain names over http (local dev)', async () => {
+    globalThis.fetch = mock.fn(async () => authReply(200, [], null));
+    const response = new Response(null);
+
+    await renewSessionCookie(makeRequest('finopsbricks.session_token=old', 'http://ledger.local.finopsbricks.com:4013/orgs'), response, OPTIONS);
+
+    const domains = ['', '; Domain=.local.finopsbricks.com', '; Domain=.finopsbricks.com'];
+    assert.deepEqual(response.headers.getSetCookie(), domains.flatMap((domain) => [
+      `finopsbricks.session_token=; Max-Age=0${domain}; Path=/; HttpOnly; SameSite=Lax`,
+      `finopsbricks.session_data=; Max-Age=0${domain}; Path=/; HttpOnly; SameSite=Lax`,
+    ]));
+  });
+
+  it('deletes host-only on localhost', async () => {
+    globalThis.fetch = mock.fn(async () => authReply(200, [], null));
+    const response = new Response(null);
+
+    await renewSessionCookie(makeRequest('finopsbricks.session_token=old', 'http://localhost:4013/orgs'), response, OPTIONS);
+
+    assert.deepEqual(response.headers.getSetCookie(), [
+      'finopsbricks.session_token=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax',
+      'finopsbricks.session_data=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax',
+    ]);
+  });
+
+  it('keeps the cookies when console fails with a 5xx', async () => {
+    globalThis.fetch = mock.fn(async () => authReply(500, [], null));
+    const response = new Response(null);
+
+    await renewSessionCookie(makeRequest('__Secure-finopsbricks.session_token=tok'), response, OPTIONS);
 
     assert.deepEqual(response.headers.getSetCookie(), []);
   });

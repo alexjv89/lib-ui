@@ -15,6 +15,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.17.2] - 2026-12-16
+
+### Fixed
+- **`renewSessionCookie` deletes a stale session cookie instead of keeping it for a day.** When
+  Console's `get-session` found no session for the cookie (a rotated `BETTER_AUTH_SECRET`, a
+  revoked or expired session), it answers 200 with `null`, and the function still set the
+  `session_renewed` marker, so the stale cookie stayed and the apps kept sending the user round
+  between their page and Console's login. Now, on `null` or a 401, it sends deletions of
+  `<prefix>.session_token` and `<prefix>.session_data` (and their `__Secure-` names over https)
+  on the request's host and on each parent domain, so the copy Console set on the shared domain
+  (`.finopsbricks.com`, `.internalops.ai`) goes, and sets no marker. A valid session works as
+  before. A 5xx, a timeout or a network error still changes nothing: only a definite answer
+  from Console signs the user out. No change for callers.
+
 ## [0.17.1] - 2026-12-15
 
 ### Fixed
