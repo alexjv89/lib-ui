@@ -8,12 +8,12 @@
 ## Summary
 
 lib-ui 0.17.0 is `@alexjv89/lib-ui` on npm. Every live app with a repo has moved to it (the last 13 on
-2026-12-15, committed and not yet pushed; see [move-to-alexjv89](../wip/move-to-alexjv89.md)). Only these are left:
+2026-12-15, pushed 2026-12-16; see [move-to-alexjv89](../wip/move-to-alexjv89.md)). Only these are left:
 
 | App | Pin |
 |---|---|
 | `finopsbricks/apps/gst-india.finopsbricks.com` | `github:finopsbricks/lib-ui#v0.9.3` (no `.git` on the Mac) |
-| `finopsbricks/apps/_suspended/*` (6 apps; `txn.finopsbricks.com.OLD` has no `.git`) | `github:finopsbricks/lib-ui#v0.4.x` |
+| `finopsbricks/apps/_suspended/` docs, fetch, `txn.finopsbricks.com.OLD` (no `.git`) | `github:finopsbricks/lib-ui#v0.4.x` (billing and chat moved to `^0.17.1` on 2026-12-16) |
 
 ## Why It Matters
 
