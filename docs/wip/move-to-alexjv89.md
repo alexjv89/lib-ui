@@ -1,6 +1,6 @@
 # Move lib-ui from finopsbricks to alexjv89
 
-## Status: IN PROGRESS (~97%): every live app moved and committed (2026-12-15); push (Phase 5) and leftovers below
+## Status: IN PROGRESS (~99%): every live app is on `@alexjv89/lib-ui` ^0.17.1 and pushed (checked 2026-12-16); only gst-india, 3 suspended apps and small leftovers below
 ## Priority: P4: no user is affected; it decides who owns the library, and nothing is broken today
 ## Bet: none
 
@@ -142,8 +142,13 @@ keep importing `@fob/lib-ui`.
       `578274f` (branch `ready-time-range`, also took main's Amplitude → Umami change), design-standards `64b63d4`
 - Gst-india and the suspended apps stay on the old URL: `docs/issues/apps-still-on-fob-lib-ui.md`
 
-### Phase 5: Push the 13 apps ❌
-Each push goes through `ship`, on Alex's go-ahead. Before pushing:
+### Phase 5: Push the 13 apps ✅
+- [x] Pushed and deployed on 2026-12-16 (in the sor-engineer session that upgraded all apps to current
+      packages, rebased under its upgrade commits, so the SHAs above changed). Checked 2026-12-16: every live
+      app's `origin/main` `package.json` has `"@alexjv89/lib-ui": "^0.17.1"`; last CI and Deploy green on mdm,
+      console.finopsbricks and orchestrator.assemblyline.sh (other apps' runs not checked here)
+
+Before pushing:
 - [x] mdm: 31 tests in `tests/middleware.test.js` failed, on `main` too (`8e6ca00` made `middleware` async; the
       test didn't `await` it). Fixed in `e79d58f`: 243/243 pass. CI's unit job runs again on this push
 - [x] tne: 25 tests failed for the same reason. Fixed in `b3781b4`: 177 pass, 6 skipped (need `TEST_DB`)
@@ -154,15 +159,16 @@ Each push goes through `ship`, on Alex's go-ahead. Before pushing:
 - [x] timelog, tne, timelog-ready-time-range: `storybook:test:ci` passes (203/203, 60/60, 183/183) on 0.17.0
 - [ ] timelog: 1 jest test fails only under the Mac's `en_IN` locale (`5:07 pm`); CI runs `en_US`
 - [ ] design-standards jumps 0.9.3 → 0.17.0 and Radix moved up: a visual check of the examples (ux-designer)
-- [ ] fob-watch, control-room: Next 16.4.2's advisory check fails every second build (`SecurityFatalError`);
-      the build itself passes. A Next upgrade is its own task
+- [x] fob-watch, control-room: Next 16.4.2's advisory check failed every second build. Both are on Next
+      ^16.5.1 now (the all-apps upgrade, 2026-12-16)
 
 ## Leftovers
 
 - [ ] `gst-india.finopsbricks.com`: no `.git` on the Mac; `package.json` still says
       `github:finopsbricks/lib-ui#v0.9.3` (works through the redirect). Change it where its repo lives
-- [ ] `internalops/apps/timelog-ready-time-range`: committed on its local `ready-time-range` branch
-      (`81fe18e`, then `578274f`), not pushed (no upstream). Its lockfile will conflict with main's on merge
+- [ ] timelog's `ready-time-range` branch: the separate folder is gone; the branch lives in the timelog repo,
+      holds `578274f` plus later commits (head `b8e6a3c`), and is not pushed (no upstream). Its lockfile will
+      conflict with main's on merge. The branch owner decides
 - [x] Radix dialog 1.3.4 / select 2.4.4: after a Select closed inside a Dialog the dialog was `aria-hidden`
       for the length of `SelectContent`'s exit animation (Radix Select 2.3.0 keeps the content mounted
       while it plays). Fixed in 0.17.1: no exit animation (CHANGELOG 0.17.1, story `AfterPickingFromASelect`).
@@ -172,14 +178,12 @@ Each push goes through `ship`, on Alex's go-ahead. Before pushing:
       drops `aria-hidden` and `use-sync-external-store`; `storybook:test:ci` 76/76 each), app-template
       `2422aa1` (lib-ui entry only; `storybook:test` 16/16), design-standards `f934f22` (build passes;
       the phone filter dialog stays exposed after a pick)
-- [ ] app-template: `npm ci` fails on HEAD before 0.17.1 too (EUSAGE: the jest `glob`/`minimatch`
-      overrides aren't in the lockfile; a bare `npm install` adds 31 packages). Seen with Node 22 / npm 10.9.9 on the Mac; CI
-      runs Node 24 and its `npm ci` passes (last 4 CI runs green), so it may be npm-version only. Fix in its own commit
-- [ ] tne `CLAUDE.md` lines 35 and 94 still name `@fob/lib-ui`: the file has someone else's uncommitted edits
-- [ ] fob-watch and control-room `CLAUDE.md` say they don't use lib-ui; both use `DataTable`
-- [ ] Had others' uncommitted edits, so not changed: `app-template/CLAUDE.md`,
-      `app-template/docs/wip/sm-phone-desktop-line-rollout.md`, `tne.internalops.ai/CLAUDE.md`
-- [ ] `_suspended` apps keep `finopsbricks/lib-ui`; change when one is revived
+- [ ] app-template: `npm ci` failed on the Mac (Node 22 / npm 10.9.9; EUSAGE on the jest `glob`/`minimatch`
+      overrides) while CI on Node 24 passed. Its lockfile changed since (`969cb73`, 0.3.1): check again on Node 24
+- [x] tne, fob-watch and control-room `CLAUDE.md` no longer name lib-ui at all: the thin-CLAUDE.md rollout
+      (2026-12-16) rewrote them
+- [ ] `_suspended`: billing and chat are on `^0.17.1` (all-apps upgrade). docs, fetch and `txn.finopsbricks.com.OLD`
+      still use `github:finopsbricks/lib-ui#v0.4.x`; change when one is revived
 - [ ] Keep the redirect alive: never create a new repo named `finopsbricks/lib-ui`
 - Pre-existing, not from this move: `worker-FOB` CI fails (`lint`/`typecheck` scripts missing)
 
