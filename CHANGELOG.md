@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 ### Fixed
+- **The types of `FoldFilterContainer` are correct.** An app that type-checks lib-ui's files got TS2352 with 0.18.1.
+  The behaviour does not change.
 
 ### Removed
 

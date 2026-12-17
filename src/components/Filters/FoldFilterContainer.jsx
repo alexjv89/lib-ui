@@ -135,7 +135,7 @@ export default function FoldFilterContainer({
         onFocus={() => { is_focus_in_panel.current = true; }}
         onBlur={(event) => {
           // Newer Chrome sends a blur event when Apply becomes disabled. The user did not leave the panel.
-          if (!(/** @type {HTMLButtonElement} */ (event.target).disabled)) is_focus_in_panel.current = false;
+          if (!(/** @type {Element} */ (event.target).matches(":disabled"))) is_focus_in_panel.current = false;
         }}
         className={cn(
           // relative, here and on the list: hidden `absolute` text scrolls with its column.
