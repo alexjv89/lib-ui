@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+
+### Changed
+
+### Fixed
+
+### Removed
+
+## [0.18.0] - 2026-12-17
+
+### Added
 - **The page frame: `MainContainer`.** The content area under `AppBreadcrumbs`, which each app had as
   its own copy. It takes the height that is left in the window and scrolls. Its space is padding and
   not margin (`m-3 my-2` in the copies): the same 12px and 8px, but a scroll box no longer cuts the
@@ -42,8 +52,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The tab names of `CustomTab` scroll in their own row when they do not fit.** The row was as wide as
   its names, so the page moved sideways or the last tabs were cut. The row also keeps the open tab in
   view, for example when a link opens the last tab.
-
-### Removed
 
 ### Moving from an app's own copies
 1. Import `MainContainer` and the filter components from `@alexjv89/lib-ui`, and delete
