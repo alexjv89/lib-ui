@@ -8,7 +8,7 @@ import { Filter, ChevronRight, ChevronLeft } from 'lucide-react';
  * filters are applied: "Show filters, 2 applied".
  * @param {Object} props
  * @param {boolean} props.isOpen - Whether filter panel is open
- * @param {() => void} props.onClick - Click handler for toggle button
+ * @param {(event: React.MouseEvent<HTMLButtonElement>) => void} props.onClick - Click handler for toggle button
  * @param {number} [props.applied_filters_count=0] - Number of applied filters
  * @param {'mobile' | 'desktop' | 'collapsed'} [props.variant='desktop'] - Display variant
  * @param {string} [props.className] - Optional additional CSS classes

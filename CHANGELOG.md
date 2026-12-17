@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 ### Fixed
+- **`FilterTrigger`'s `onClick` type takes the click event.** An app that type-checks lib-ui's files got TS2322
+  from `FoldFilterContainer`. Only the type changes.
 
 ### Removed
 
