@@ -203,6 +203,8 @@ function ColumnResizeHandle({ header, table, tableRef }) {
  * `enableSorting: false`; a string `header` gets a `SortableHeader`.
  * `initialState.sorting` is the default order, shown with its arrow.
  *
+ * In server mode, new rows after a change of the URL (page, sort, filter) start at the first row.
+ *
  * @param {DataTableProps} props
  * @returns {React.JSX.Element}
  */
@@ -241,13 +243,21 @@ function ServerDataTable(props) {
     router.push(query ? `${pathname}?${query}` : pathname, { scroll: false })
   }
 
-  return <DataTableView {...props} serverSorting={sorting} onServerSortingChange={pushSorting} />
+  return (
+    <DataTableView
+      {...props}
+      serverSorting={sorting}
+      onServerSortingChange={pushSorting}
+      serverQuery={search_params?.toString() ?? ""}
+    />
+  )
 }
 
 /**
  * @param {DataTableProps & {
  *   serverSorting?: any[],
- *   onServerSortingChange?: (sorting: any[]) => void
+ *   onServerSortingChange?: (sorting: any[]) => void,
+ *   serverQuery?: string
  * }} props
  * @returns {React.JSX.Element}
  */
@@ -269,6 +279,7 @@ function DataTableView({
   hasMore,
   serverSorting,
   onServerSortingChange,
+  serverQuery,
   ...props
 }) {
   const is_server = mode === "server"
@@ -280,6 +291,16 @@ function DataTableView({
   const [rowSelection, setRowSelection] = React.useState({})
   const [expanded, setExpanded] = React.useState({})
   const tableRef = React.useRef(null)
+  const scrollBoxRef = React.useRef(null)
+  const shown = React.useRef({ data, serverQuery })
+
+  // Another page, order or filter starts at its first row. Both the URL and the rows must change:
+  // a refresh of the same rows (after an edit) keeps the user's place. Client mode has no query.
+  React.useEffect(() => {
+    if (shown.current.serverQuery === serverQuery || shown.current.data === data) return
+    shown.current = { data, serverQuery }
+    scrollBoxRef.current.scrollTop = 0
+  }, [data, serverQuery])
 
   const handleSortingChange = (updater) => {
     const next = typeof updater === "function" ? updater(sorting) : updater
@@ -363,7 +384,7 @@ function DataTableView({
           {toolbar(table)}
         </div>
       )}
-      <div className={cn("rounded-md border flex-1 overflow-auto scrollbar-auto-hide relative", className)}>
+      <div ref={scrollBoxRef} className={cn("rounded-md border flex-1 overflow-auto scrollbar-auto-hide relative", className)}>
         <table ref={tableRef} style={{ tableLayout }} className={cn("w-full caption-bottom bg-gray-50/50 dark:bg-transparent", sizeClasses[size] || sizeClasses.md)}>
           <TableHeader className="sticky top-0 bg-background z-10">
               {table.getHeaderGroups().map((headerGroup) => (

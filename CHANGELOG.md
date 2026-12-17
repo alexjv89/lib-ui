@@ -8,12 +8,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **The page frame: `MainContainer`.** The content area under `AppBreadcrumbs`, which each app had as
+  its own copy. It takes the height that is left in the window and scrolls. Its space is padding and
+  not margin (`m-3 my-2` in the copies): the same 12px and 8px, but a scroll box no longer cuts the
+  focus ring of a control at its edge. A margin class from an app replaces the padding on that side.
+- **The filter panel: `FoldFilterContainer`, `FoldFilterContainerWithState`, `FilterContainer` and
+  `FilterField`.** Compared with the apps' copies: the phone dialog shows the form without a second
+  box, its title does not contain the Done button, and the focus goes back to the filter button when
+  it closes; the folded rail does not cut the applied count; `half` fields share a row from `sm`
+  (was `md`); `FilterField` has `htmlFor`.
+- **The classes `scrollbar-auto-hide` and `scrollbar-hide`** in `styles/globals.css`, for light and
+  dark mode. `DataTable` and `StatsBarContainer` already used them, but each app had to define them.
 
 ### Changed
+- **`AppLayout` locks the window from `sm` (640px) up.** The shell is as tall as the window, the
+  document does not scroll, and the panes do, so a table can fill the page with its header and pager
+  in view. Below `sm` the document scrolls, and the breadcrumb bar now sticks to the window. A page
+  without `MainContainer` scrolls in the shell. An app with its own lock does not change. Check code
+  that uses the window's scroll (`window.scrollTo`, a scroll listener): from `sm` the pane scrolls.
 
 ### Fixed
+- **`DataTable mode="server"` starts a new page at its first row.** The table's scroll box kept its
+  position, so after Next or a sort the new rows opened at the end. A refresh of the same page keeps
+  the position. Client tables do not change.
 
 ### Removed
+
+### Moving from an app's own copies
+1. Import `MainContainer` and the filter components from `@alexjv89/lib-ui`, and delete
+   `src/components/layout/MainContainer.jsx` and `src/components/Filters/F*.jsx`.
+2. If the app's filter components have other props: `filter_keys` becomes `filterKeys`. A list of
+   keys inside the component becomes `filterKeys` on each page. Delete `scroll_content={false}`: a
+   table in a column with `h-full` and `flex-1 min-h-0` fills it without that prop. An app that
+   saved the open form in a cookie does that in `onExpandedChange`.
+3. `FoldFilterContainerWithState` writes the cookie `sidebar_collapsed` as `true` or `false`, with
+   `path=/`. Check that the app's server code reads that name.
+4. Delete the scrollbar classes from the app's `globals.css`.
+5. Delete the app's own lock: `html` and `body` with `overflow: hidden` and a height, and the
+   `h-screen` or `sm:h-dvh sm:overflow-hidden` box in the root layout. This step can wait. An app
+   that locks the window on phones too gets document scroll there only after this step.
 
 ## [0.17.3] - 2026-12-16
 

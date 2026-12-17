@@ -10,7 +10,8 @@
  */
 
 import React from 'react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { SearchParamsContext } from 'next/dist/shared/lib/hooks-client-context.shared-runtime';
 import { getRouter } from '@storybook/nextjs/navigation.mock';
 import { DataTable } from './data-table';
 
@@ -278,5 +279,70 @@ export const ServerPagedListOnAPhone = {
     await expect(canvas.getByRole('link', { name: /Previous/ })).toBeVisible();
     await expect(canvas.getByRole('link', { name: /Next/ })).toBeVisible();
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+  },
+};
+
+/** A list whose page comes from the URL, with buttons that do what Next and an edit do in an app. */
+function PagedList({ pageRows, mode }) {
+  const [page, setPage] = React.useState(1);
+  const [edits, setEdits] = React.useState(0);
+  const data = React.useMemo(() => pageRows(page, edits), [pageRows, page, edits]);
+  const params = React.useMemo(() => new URLSearchParams({ page: String(page) }), [page]);
+  return (
+    <SearchParamsContext.Provider value={params}>
+      <button type="button" onClick={() => setPage(page + 1)}>Load page {page + 1}</button>
+      <button type="button" onClick={() => setEdits(edits + 1)}>Refresh rows</button>
+      <div className="h-80">
+        <DataTable columns={statement_columns} data={data} mode={mode} total={597} pageSize={100} />
+      </div>
+    </SearchParamsContext.Provider>
+  );
+}
+
+const pageRows = (page) => Array.from({ length: 100 }, (_, i) => ({ ...statements[i % statements.length], id: page * 100 + i }));
+
+const scrolledTo = (canvasElement, top) => {
+  const box = canvasElement.querySelector('table').parentElement;
+  if (top != null) box.scrollTop = top;
+  return box.scrollTop;
+};
+
+/**
+ * USER JOURNEY STORY: Going To The Next Page From The Last Row
+ *
+ * When: The user scrolls a server-paged table to its end and opens the next page.
+ * User sees: the next page from its first row. A refresh of the same page (after an edit) keeps their place.
+ */
+export const GoingToTheNextPageFromTheLastRow = {
+  globals: desktop,
+  render: () => <PagedList pageRows={pageRows} mode="server" />,
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    await step('New rows on the same page keep the position', async () => {
+      await expect(scrolledTo(canvasElement, 2000)).toBe(2000);
+      await userEvent.click(canvas.getByRole('button', { name: 'Refresh rows' }));
+      await expect(scrolledTo(canvasElement)).toBe(2000);
+    });
+    await step('The next page starts at its first row', async () => {
+      await userEvent.click(canvas.getByRole('button', { name: 'Load page 2' }));
+      await waitFor(() => expect(scrolledTo(canvasElement)).toBe(0));
+    });
+  },
+};
+
+/**
+ * USER JOURNEY STORY: A Client Table Under A Changing URL
+ *
+ * When: Something else on the page changes the URL and the rows of a client table.
+ * User sees: the table keeps its position, as before.
+ */
+export const AClientTableUnderAChangingUrl = {
+  globals: desktop,
+  render: () => <PagedList pageRows={pageRows} mode="client" />,
+  play: async ({ canvasElement }) => {
+    await expect(scrolledTo(canvasElement, 500)).toBe(500);
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Load page 2' }));
+    await within(canvasElement).findByRole('button', { name: 'Load page 3' });
+    await expect(scrolledTo(canvasElement)).toBe(500);
   },
 };

@@ -89,6 +89,11 @@ export { default as ErrorMessage } from './components/ErrorMessage/ErrorMessage'
 export { default as Logo } from './components/Logo';
 export { FilterTrigger } from './components/FilterTrigger';
 export { default as AppLayout } from './components/layout/AppLayout';
+export { default as MainContainer } from './components/MainContainer';
+export { FilterContainer } from './components/Filters/FilterContainer';
+export { FilterField } from './components/Filters/FilterField';
+export { default as FoldFilterContainer } from './components/Filters/FoldFilterContainer';
+export { default as FoldFilterContainerWithState } from './components/Filters/FoldFilterContainerWithState';
 export { default as NotFoundContent } from './components/NotFoundContent';
 export { default as NavItem, NavSubItem, SubMenuPopoverItem } from './components/NavItem';
 

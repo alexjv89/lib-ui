@@ -56,6 +56,9 @@ Card, Badge, Alert/AlertDialog, Dialog, Sheet, Popover, Tooltip, DropdownMenu, S
 Combobox, Input, Label, Checkbox, Switch, Tabs, Table + DataTable, Skeleton (loading),
 Sonner (toasts), Sidebar, Breadcrumb, Pagination, Typography, Stack, Timeline, Progress.
 App-level: PageHeader, AppBreadcrumbs, StatsBarContainer, MultiSelect, DatePicker.
+Page frame: AppLayout, MainContainer, and the classes `scrollbar-auto-hide` and `scrollbar-hide`.
+Filter panel: FoldFilterContainer, FoldFilterContainerWithState, FilterContainer, FilterField.
+How they fit together: [app-shell-components](app-shell-components.md).
 
 If a design needs something not in lib-ui, **flag it** to extend lib-ui — don't one-off it
 in the app (guardrail in the `ux-designer` agent).
