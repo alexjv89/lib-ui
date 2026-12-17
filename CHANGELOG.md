@@ -16,7 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `FilterField`.** Compared with the apps' copies: the phone dialog shows the form without a second
   box, its title does not contain the Done button, and the focus goes back to the filter button when
   it closes; the folded rail does not cut the applied count; `half` fields share a row from `sm`
-  (was `md`); `FilterField` has `htmlFor`.
+  (was `md`); `FilterField` has `htmlFor`. The panel still folds by itself after the user applies new
+  filters, but this does not change the saved choice (`onToggleCollapse` is only for the user's
+  clicks), a focus in the panel goes to the button that unfolds it, and a page that opens with filters
+  in the URL keeps the panel open.
 - **The classes `scrollbar-auto-hide` and `scrollbar-hide`** in `styles/globals.css`, for light and
   dark mode. `DataTable` and `StatsBarContainer` already used them, but each app had to define them.
 

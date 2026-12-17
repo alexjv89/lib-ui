@@ -54,10 +54,12 @@ design-standards `components/filter-panel`.
 - `FoldFilterContainer` (`columnOne`, `columnTwo`, `searchParams`, `filterKeys`, `title`,
   `initialIsCollapsed`, `onToggleCollapse`): the layout. `columnOne` is the filter form,
   `columnTwo` the list. `filterKeys` are the URL parameters that count as a filter; their number
-  shows on the button. The panel folds 0.8 seconds after new filters are applied.
+  shows on the button. The panel folds by itself 0.8 seconds after the user applies new filters, and
+  not when the page opens with filters in the URL. If the focus was in the panel, it goes to the
+  button that unfolds it. `onToggleCollapse` is called only when the user folds or unfolds the panel.
 - `FoldFilterContainerWithState` (the same props, without `onToggleCollapse`): also remembers the
-  fold, in the cookie `sidebar_collapsed` (`true` or `false`, one year). The page reads it on the
-  server.
+  user's choice, in the cookie `sidebar_collapsed` (`true` or `false`, one year). The page reads it
+  on the server.
 - `FilterContainer` (`children`, `onSubmit`, `onReset`, `title`, `defaultExpanded`,
   `onExpandedChange`, `submitButtonText`, `resetButtonText`, `loading`): the form, with Reset and
   Apply, in a box that opens and closes. In the phone dialog it has no box.

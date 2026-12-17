@@ -4,6 +4,7 @@
  * A list with its filters: FoldFilterContainer, the form in FilterContainer and its FilterFields.
  * From `sm` the panel is a column that folds; below `sm` it is a dialog.
  */
+import React from 'react';
 import { within, expect, fn, userEvent, waitFor } from 'storybook/test';
 import FoldFilterContainer from './FoldFilterContainer';
 import FoldFilterContainerWithState from './FoldFilterContainerWithState';
@@ -99,19 +100,110 @@ export const FoldingThePanel = {
   },
 };
 
-/** When: the list opens with two filters applied. User sees: the panel folds, with a 2 on its button. */
+/** A list in an app: Apply puts two filters in the URL, and the same page gets the new parameters. */
+function ListInAnApp({ Container = FoldFilterContainer, ...args }) {
+  const [searchParams, setSearchParams] = React.useState(args.searchParams);
+  const [is_loading, setIsLoading] = React.useState(false);
+  return (
+    <Container
+      {...args}
+      searchParams={searchParams}
+      columnOne={
+        <FilterContainer
+          onSubmit={(event) => {
+            event.preventDefault();
+            setIsLoading(true);
+            setTimeout(() => {
+              setSearchParams({ third_party: 'Kumar', date_from: '2026-04-01', sort_by: 'date' });
+              setIsLoading(false);
+            }, 300);
+          }}
+          loading={{ apply: is_loading, reset: false }}
+          onReset={() => setSearchParams({})}
+        >
+          <FilterField label="Counterparty" htmlFor="third_party"><Input id="third_party" /></FilterField>
+        </FilterContainer>
+      }
+      columnTwo={<>{list}<button type="button">Export</button></>}
+    />
+  );
+}
+
+const waitForFold = (canvasElement) => waitFor(() => expect(listLeft(canvasElement)).toBeLessThan(90), { timeout: 2500 });
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * When: the user types a filter and presses Enter.
+ * User sees: the panel folds, with a 2 on its button. The button has the focus, because the field is gone.
+ */
 export const AfterApplyingFilters = {
   globals: at('desktop'),
-  args: { searchParams: { third_party: 'Kumar', date_from: '2026-04-01', sort_by: 'date' } },
+  render: (args) => <ListInAnApp {...args} />,
   play: async ({ canvasElement, args }) => {
+    await userEvent.type(within(canvasElement).getByLabelText('Counterparty'), 'Kumar{Enter}');
+    await waitForFold(canvasElement);
+    await expect(toggle(canvasElement)).toHaveFocus();
     await expect(args.onToggleCollapse).not.toHaveBeenCalled();
-    await waitFor(() => expect(args.onToggleCollapse).toHaveBeenCalledWith(true), { timeout: 2000 });
-    const count = within(toggle(canvasElement)).getByText('2');
-    await waitFor(() => expect(listLeft(canvasElement)).toBeLessThan(90));
     // The count sits on the corner of the button: the rail must not cut it.
     const rail = toggle(canvasElement).parentElement.parentElement;
     await expect(getComputedStyle(rail).overflowX).toBe('visible');
-    await expect(count).toBeVisible();
+    await expect(within(toggle(canvasElement)).getByText('2')).toBeVisible();
+
+    // The user can open it again, and it stays open.
+    await userEvent.click(toggle(canvasElement));
+    await expect(args.onToggleCollapse).toHaveBeenLastCalledWith(false);
+    await wait(1200);
+    await expect(listLeft(canvasElement)).toBeGreaterThan(333);
+  },
+};
+
+/** When: the user presses Apply, which is disabled while it loads. User sees: the focus on the button of the folded panel. */
+export const AfterPressingApply = {
+  globals: at('desktop'),
+  render: (args) => <ListInAnApp {...args} />,
+  play: async ({ canvasElement }) => {
+    within(canvasElement).getByRole('button', { name: 'Apply filter' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await waitForFold(canvasElement);
+    await expect(toggle(canvasElement)).toHaveFocus();
+  },
+};
+
+/** When: the user applies filters and then clicks an empty place. User sees: the panel folds, and the focus does not move. */
+export const LeavingThePanelBeforeTheFold = {
+  globals: at('desktop'),
+  render: (args) => <ListInAnApp {...args} />,
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByLabelText('Counterparty');
+    await userEvent.type(field, 'Kumar{Enter}');
+    field.blur();
+    await waitForFold(canvasElement);
+    await wait(100);
+    await expect(document.body).toHaveFocus();
+  },
+};
+
+/** When: the user applies filters and goes on to the list. User sees: the panel folds, and the focus stays in the list. */
+export const GoingToTheListBeforeTheFold = {
+  globals: at('desktop'),
+  render: (args) => <ListInAnApp {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Apply filter' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Export' }));
+    await waitForFold(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'Export' })).toHaveFocus();
+  },
+};
+
+/** When: a link or a reload opens the list with filters in the URL. User sees: the panel stays open. */
+export const OpeningAFilteredList = {
+  globals: at('desktop'),
+  args: { searchParams: { third_party: 'Kumar', date_from: '2026-04-01' } },
+  play: async ({ canvasElement, args }) => {
+    await wait(1200);
+    await expect(listLeft(canvasElement)).toBeGreaterThan(333);
+    await expect(args.onToggleCollapse).not.toHaveBeenCalled();
   },
 };
 
@@ -130,6 +222,18 @@ export const RememberingTheFold = {
     await userEvent.click(toggle(canvasElement));
     await expect(document.cookie).toContain('sidebar_collapsed=true');
     clearCookie();
+  },
+};
+
+/** When: the panel folds by itself after Apply. User sees: the next list opens as they left it, not folded. */
+export const KeepingTheChoiceAfterApply = {
+  globals: at('desktop'),
+  render: (args) => <ListInAnApp {...args} Container={FoldFilterContainerWithState} />,
+  play: async ({ canvasElement }) => {
+    clearCookie();
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Apply filter' }));
+    await waitForFold(canvasElement);
+    await expect(document.cookie).not.toContain('sidebar_collapsed');
   },
 };
 

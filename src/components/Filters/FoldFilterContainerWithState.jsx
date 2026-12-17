@@ -12,6 +12,7 @@ function rememberCollapsed(collapsed) {
  * `sidebar_collapsed` cookie (`true` or `false`). The page reads the cookie on the server and passes
  * it as `initialIsCollapsed`, so the first paint is already right:
  * `(await cookies()).get('sidebar_collapsed')?.value === 'true'`.
+ * Only a click of the user changes the cookie, not a panel that folds by itself after Apply.
  *
  * @param {Object} props
  * @param {React.ReactNode} props.columnOne - Filter panel content
