@@ -4,7 +4,7 @@
 
 import React, { useState } from 'react';
 import CustomTab from './CustomTab';
-import { expect, within, userEvent } from 'storybook/test';
+import { expect, within, userEvent, waitFor } from 'storybook/test';
 
 export default {
   title: 'components/CustomTab',
@@ -401,5 +401,69 @@ export const UnknownTabInUrlSelectsFirst = {
   parameters: { nextjs: { appDirectory: true, navigation: { query: { tab: 'nope' } } } },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true');
+  },
+};
+
+const at = (value) => ({ viewport: { value, isRotated: false } });
+
+const many_tabs = ['Summary', 'Details', 'Transactions', 'Statements', 'Invoices', 'Reconciliation', 'Documents', 'Activity', 'Settings']
+  .map((name) => ({ slug: name.toLowerCase(), name, stats: name === 'Invoices' ? 12 : undefined, body: <p className="p-4">{name} panel</p> }));
+
+/** The page does not scroll sideways, the row of names does, and the open tab is whole in it. */
+const expectOpenTabInView = async (canvasElement, name) => {
+  const row = within(canvasElement).getByRole('tablist');
+  await waitFor(() => {
+    const tab = within(row).getByRole('tab', { name, selected: true }).getBoundingClientRect();
+    const view = row.getBoundingClientRect();
+    expect(tab.left).toBeGreaterThanOrEqual(view.left - 1);
+    expect(tab.right).toBeLessThanOrEqual(view.right + 1);
+  });
+  await expect(row.scrollWidth).toBeGreaterThan(row.clientWidth);
+  await expect(row.scrollHeight).toBeLessThanOrEqual(row.clientHeight);
+  await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+};
+
+/**
+ * USER JOURNEY STORY 9: A Link To A Tab That Does Not Fit
+ * A record has more tabs than fit on a phone, and a link opens the last one. The row scrolls to it.
+ */
+export const LinkToATabThatDoesNotFit = {
+  globals: at('iphone13'),
+  args: { tabs: many_tabs },
+  parameters: { nextjs: { appDirectory: true, navigation: { query: { tab: 'settings' } } } },
+  play: async ({ canvasElement }) => {
+    await expect(window.innerWidth).toBe(390);
+    await expectOpenTabInView(canvasElement, 'Settings');
+    await userEvent.click(within(canvasElement).getByRole('tab', { name: 'Documents' }));
+    await expectOpenTabInView(canvasElement, 'Documents');
+  },
+};
+
+/**
+ * USER JOURNEY STORY 10: More Tabs Than Fit On Half A Laptop
+ * The same record at 640 wide, opened with no tab in the URL: the row starts at the first tab.
+ */
+export const MoreTabsThanFitAtSm = {
+  globals: at('at_sm'),
+  args: { tabs: many_tabs },
+  parameters: { nextjs: { appDirectory: true, navigation: { query: {} } } },
+  play: async ({ canvasElement }) => {
+    await expectOpenTabInView(canvasElement, 'Summary');
+    await expect(within(canvasElement).getByRole('tablist').scrollLeft).toBe(0);
+  },
+};
+
+/**
+ * USER JOURNEY STORY 11: Tabs That Fit On Desktop
+ * With enough room, the row is as wide as its tabs and does not scroll.
+ */
+export const TabsThatFitOnDesktop = {
+  globals: at('desktop'),
+  args: { tabs: many_tabs },
+  play: async ({ canvasElement }) => {
+    await expect(window.innerWidth).toBe(1440);
+    const row = within(canvasElement).getByRole('tablist');
+    await expect(row.scrollWidth).toBe(row.clientWidth);
+    await expect(row.getBoundingClientRect().right).toBeLessThan(1400);
   },
 };

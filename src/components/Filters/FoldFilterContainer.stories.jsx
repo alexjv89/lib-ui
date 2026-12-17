@@ -91,12 +91,17 @@ export const ClosingTheForm = {
 export const FoldingThePanel = {
   globals: at('desktop'),
   play: async ({ canvasElement, args }) => {
-    await userEvent.click(toggle(canvasElement));
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Hide filters', expanded: true }));
     await waitFor(() => expect(listLeft(canvasElement)).toBeLessThan(90));
     await expect(args.onToggleCollapse).toHaveBeenLastCalledWith(true);
-    await userEvent.click(toggle(canvasElement));
+    // The button is a new one after each click: a keyboard user can press it again.
+    const unfold = canvas.getByRole('button', { name: 'Show filters', expanded: false });
+    await expect(unfold).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(listLeft(canvasElement)).toBeGreaterThan(333));
     await expect(args.onToggleCollapse).toHaveBeenLastCalledWith(false);
+    await expect(canvas.getByRole('button', { name: 'Hide filters', expanded: true })).toHaveFocus();
   },
 };
 

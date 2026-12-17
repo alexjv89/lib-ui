@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (was `md`); `FilterField` has `htmlFor`. The panel still folds by itself after the user applies new
   filters, but this does not change the saved choice (`onToggleCollapse` is only for the user's
   clicks), a focus in the panel goes to the button that unfolds it, and a page that opens with filters
-  in the URL keeps the panel open.
+  in the URL keeps the panel open. After a click on the fold button, the focus stays on that button.
 - **The classes `scrollbar-auto-hide` and `scrollbar-hide`** in `styles/globals.css`, for light and
   dark mode. `DataTable` and `StatsBarContainer` already used them, but each app had to define them.
 
@@ -29,11 +29,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in view. Below `sm` the document scrolls, and the breadcrumb bar now sticks to the window. A page
   without `MainContainer` scrolls in the shell. An app with its own lock does not change. Check code
   that uses the window's scroll (`window.scrollTo`, a scroll listener): from `sm` the pane scrolls.
+- **`FilterTrigger` on a phone keeps the primary colour when filters are applied.** It was a fixed
+  blue, also in dark mode. The count on the button shows that filters are applied.
 
 ### Fixed
 - **`DataTable mode="server"` starts a new page at its first row.** The table's scroll box kept its
   position, so after Next or a sort the new rows opened at the end. A refresh of the same page keeps
   the position. Client tables do not change.
+- **`FilterTrigger` has an accessible name in each variant**, such as "Show filters, 2 applied", and
+  `aria-expanded`. Screen readers said only "button" or the count. A test that finds the button by the
+  count as its name must use the new name.
+- **The tab names of `CustomTab` scroll in their own row when they do not fit.** The row was as wide as
+  its names, so the page moved sideways or the last tabs were cut. The row also keeps the open tab in
+  view, for example when a link opens the last tab.
 
 ### Removed
 

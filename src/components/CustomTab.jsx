@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Badge } from '../primitives/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../primitives/tabs';
@@ -8,6 +8,7 @@ import { cn } from '../lib/utils';
 /**
  * Our implementation of tabs. This is the tab format that we will be using across the app.
  * The active tab is in the URL (`?tab=`); with no tab in the URL, the first tab is selected.
+ * Names that do not fit scroll sideways in their own row, which keeps the active tab in view.
  * @param {Object} props
  * @param {Array<{ slug: string, name: React.ReactNode, body: React.ReactNode, stats?: number | string }>} props.tabs
  * @param {string} [props.variant] - visual variant; only 'plain' today
@@ -35,6 +36,23 @@ export default function CustomTab({tabs=[], variant='plain', tabName='tab', keep
     setActiveTab(tabExists ? tabParam : (tabs[0]?.slug || ''));
   }, [tabParam]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Keep the active tab in view, also after the row changes width (the window resizing). This moves
+  // only the row: scrollIntoView can scroll the page too.
+  const bar = useRef(/** @type {HTMLDivElement | null} */ (null));
+  useEffect(() => {
+    const row = bar.current?.querySelector('[role="tablist"]');
+    if (!row || typeof ResizeObserver === 'undefined') return;
+    const showActive = () => {
+      const tab = row.querySelector('[role="tab"][data-state="active"]')?.getBoundingClientRect();
+      const view = row.getBoundingClientRect();
+      if (!tab || (tab.left >= view.left && tab.right <= view.right)) return;
+      row.scrollLeft += (tab.left + tab.right - view.left - view.right) / 2;
+    };
+    const observer = new ResizeObserver(showActive);
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [activeTab]);
+
   const handleTabChange = (newValue) => {
     setActiveTab(newValue);
     const newSearchParams = new URLSearchParams(searchParams);
@@ -46,14 +64,13 @@ export default function CustomTab({tabs=[], variant='plain', tabName='tab', keep
     <Tabs
       value={activeTab}
       onValueChange={handleTabChange}
-      className="w-full flex flex-col flex-1 min-h-0"
+      className="w-full min-w-0 flex flex-col flex-1 min-h-0"
     >
-      <div className="w-full border-b border-border bg-background">
+      <div ref={bar} className="w-full border-b border-border bg-background">
         <TabsList
           className={cn(
             "h-auto bg-transparent p-0 justify-start rounded-none border-0",
-            "overflow-x-auto flex-nowrap min-w-fit w-fit",
-            "[-webkit-scrollbar]:hidden [scrollbar-width:none] [-ms-overflow-style:none]"
+            "flex w-fit max-w-full flex-nowrap overflow-x-auto scrollbar-hide"
           )}
         >
           {tabs.map((tab) => (

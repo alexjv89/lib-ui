@@ -4,6 +4,8 @@ import { Button, Badge, cn } from '@alexjv89/lib-ui';
 import { Filter, ChevronRight, ChevronLeft } from 'lucide-react';
 
 /**
+ * The icon button that opens and closes a filter panel. Its name says what a click does and how many
+ * filters are applied: "Show filters, 2 applied".
  * @param {Object} props
  * @param {boolean} props.isOpen - Whether filter panel is open
  * @param {() => void} props.onClick - Click handler for toggle button
@@ -20,15 +22,18 @@ export function FilterTrigger({
   className
 }) {
   const has_applied_filters = applied_filters_count > 0;
+  const label = `${isOpen ? "Hide" : "Show"} filters${has_applied_filters ? `, ${applied_filters_count} applied` : ""}`;
 
   if (variant === "mobile") {
     return (
       <Button
         onClick={onClick}
+        aria-label={label}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
         className={cn(
           "fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg z-40",
           "bg-primary hover:bg-primary/90",
-          has_applied_filters && "bg-blue-600 hover:bg-blue-700",
           className
         )}
         size="icon"
@@ -56,6 +61,8 @@ export function FilterTrigger({
         <Button
           variant="outline"
           onClick={onClick}
+          aria-label={label}
+          aria-expanded={isOpen}
           size="icon"
           className={cn(
             "h-12 w-12 relative",
@@ -85,6 +92,8 @@ export function FilterTrigger({
         variant="outline"
         size="icon"
         onClick={onClick}
+        aria-label={label}
+        aria-expanded={isOpen}
         className="h-8 w-8"
         data-testid="fold-filter-toggle"
       >

@@ -1,4 +1,4 @@
-# App Shell Components: Page Frame, Filter Panel, Top Bar and Org Pages
+# App Shell Components: Page Frame, Filter Panel, Page Tabs, Top Bar and Org Pages
 
 ## Page frame
 
@@ -56,7 +56,8 @@ design-standards `components/filter-panel`.
   `columnTwo` the list. `filterKeys` are the URL parameters that count as a filter; their number
   shows on the button. The panel folds by itself 0.8 seconds after the user applies new filters, and
   not when the page opens with filters in the URL. If the focus was in the panel, it goes to the
-  button that unfolds it. `onToggleCollapse` is called only when the user folds or unfolds the panel.
+  button that unfolds it. A click on the fold button keeps the focus on that button.
+  `onToggleCollapse` is called only when the user folds or unfolds the panel.
 - `FoldFilterContainerWithState` (the same props, without `onToggleCollapse`): also remembers the
   user's choice, in the cookie `sidebar_collapsed` (`true` or `false`, one year). The page reads it
   on the server.
@@ -65,6 +66,10 @@ design-standards `components/filter-panel`.
   Apply, in a box that opens and closes. In the phone dialog it has no box.
 - `FilterField` (`label`, `children`, `size`, `htmlFor`): one field. `size` is `full`, `half` or
   `third`. Give `htmlFor` the `id` of the input, so that the label names it.
+
+- `FilterTrigger` (`isOpen`, `onClick`, `applied_filters_count`, `variant`, `className`): the icon
+  button of the panel, which `FoldFilterContainer` renders. Its name is "Show filters" or "Hide
+  filters", with the count: "Show filters, 2 applied".
 
 The app writes the fields, and what Apply and Reset do to the URL.
 
@@ -86,6 +91,12 @@ const is_collapsed = (await cookies()).get('sidebar_collapsed')?.value === 'true
   }
 />
 ```
+
+## Page tabs
+
+`CustomTab` (`tabs`, `tabName`, `keepMounted`) has the open tab in the URL (`?tab=`). Names that do not
+fit scroll sideways in their own row, and the row keeps the open tab in view. Keep the names short
+enough to fit a phone when you can: the row has no scrollbar.
 
 ## Top bar
 

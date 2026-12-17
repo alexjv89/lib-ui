@@ -66,14 +66,18 @@ export default function FoldFilterContainer({
     previous_filters_count.current = applied_filters_count;
   }, [applied_filters_count, is_mobile, is_desktop_open]);
 
-  // The fold removes the form. A focus that was in it goes to the button that unfolds the panel.
+  // Folding and unfolding replace the button, and folding removes the form. The focus that was on
+  // them goes to the new button. preventScroll: below a long form, the button can be out of view.
   useEffect(() => {
-    if (is_desktop_open || !moves_focus.current) return;
+    if (!moves_focus.current) return;
     moves_focus.current = false;
-    panel.current?.querySelector('button')?.focus();
+    /** @type {HTMLElement | null | undefined} */
+    const button = panel.current?.querySelector('[data-testid="fold-filter-toggle"]');
+    button?.focus({ preventScroll: true });
   }, [is_desktop_open]);
 
   const toggleDesktop = () => {
+    moves_focus.current = true;
     setIsDesktopOpen(!is_desktop_open);
     onToggleCollapse?.(is_desktop_open);
   };
