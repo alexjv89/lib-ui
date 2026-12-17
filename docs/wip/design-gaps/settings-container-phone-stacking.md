@@ -2,6 +2,7 @@
 
 ## Status: NOT STARTED
 ## Priority: P4: stacking shipped in v0.7.0; only the design-standards pages are left
+## Project: platform
 ## Bet: finopsbricks
 
 The settings navigation and content stay side by side at every width. Found while revising the design-standards component pages (2026-11-06), which describe today's behaviour.

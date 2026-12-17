@@ -2,6 +2,7 @@
 
 ## Status: NOT STARTED
 ## Priority: P4: no user is affected; the marker only holds `1` and protects nothing
+## Project: platform
 ## Bet: none
 
 `renewSessionCookie` (lib-ui v0.16.0) sets a `<prefix>.session_renewed` marker cookie so that

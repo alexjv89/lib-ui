@@ -2,6 +2,7 @@
 
 ## Status: IN PROGRESS (~90%): shipped everywhere except gst-india; checking in production
 ## Priority: P2: users who rarely open console are signed out every 14 days, even while using the apps daily; signing in again works
+## Project: platform
 ## Bet: none
 
 Every app's middleware checks the session with console about once a day and passes console's

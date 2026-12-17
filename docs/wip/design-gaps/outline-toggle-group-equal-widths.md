@@ -2,6 +2,7 @@
 
 ## Status: NOT STARTED
 ## Priority: P3: long segment labels run into the edge; cosmetic
+## Project: platform
 ## Bet: finopsbricks
 
 Segments with an icon and a longer label run into the edge. Found while adding live examples to design-standards (2026-11-07).

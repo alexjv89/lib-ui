@@ -2,6 +2,7 @@
 
 ## Status: BLOCKED (~95%) - only gst-india left: it has no git repo, so its local bump can't be committed
 ## Priority: P3: settings nav stays white in dark mode, which users must opt in to
+## Project: platform
 ## Bet: finopsbricks
 
 The settings side navigation ignores the theme. Found while revising the design-standards component pages (2026-11-06), which describe today's behaviour. Alex hit it on a settings page in dark mode (2026-11-23): a white panel on the black page.

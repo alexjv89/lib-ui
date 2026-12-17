@@ -2,6 +2,7 @@
 
 ## Status: IN PROGRESS (~95%): lib-ui 0.9.1 tagged; Phase 2 built in statements, Alex's production check open; Phase 3 standard written in design-standards (2026-11-17, decision 0011); Phase 4 done (2026-11-17); Phase 5 done except orchestrator.assemblyline.sh deploy (CI runner pin awaiting Alex)
 ## Priority: P2: most list tables can't be sorted (e.g. statements /accounts); sort and pagination each have 5+ implementations
+## Project: platform
 ## Bet: finopsbricks
 
 Three table variants live in lib-ui, and every table in every app uses one of them:

@@ -2,6 +2,7 @@
 
 ## Status: NOT STARTED
 ## Priority: P3: the assistant works today as a floating bubble; this changes how it's placed
+## Project: platform
 ## Bet: finopsbricks
 
 Move the assistant's entry point from a floating bubble at the bottom right into the top bar

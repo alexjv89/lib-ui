@@ -2,6 +2,7 @@
 
 ## Status: NOT STARTED
 ## Priority: P4: polish; the current page is also marked by its background and text
+## Project: platform
 ## Bet: finopsbricks
 
 Found while fixing `SettingsNavigation`'s hard-coded colours (lib-ui 0.9.3, 2026-11-23). Alex chose to ship 0.9.3 as is and polish this in a separate iteration.
