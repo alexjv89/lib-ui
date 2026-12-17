@@ -265,6 +265,71 @@ export const PageWithoutMainContainer = {
   },
 };
 
+/** Each field has a hidden name, as Radix inputs and icon buttons do. The hidden text is `absolute`. */
+const fieldsWithHiddenText = Array.from({ length: 40 }, (_, i) => (
+  <p key={i}>Field {i + 1}<span className="sr-only">, required</span></p>
+));
+
+/** Only the boxes that are named scroll: hidden text in them does not make the shell longer. */
+const expectShellDoesNotScroll = async (canvasElement) => {
+  const inset = canvasElement.querySelector('[data-slot="sidebar-inset"]');
+  await expect(inset.scrollHeight).toBeLessThanOrEqual(inset.clientHeight);
+  await expect(documentOverflow()).toBeLessThanOrEqual(0);
+};
+
+/** When: a long form has hidden text below the window. User sees: the form scrolls, and not the whole page. */
+export const HiddenTextInALongForm = {
+  globals: at('laptop_720'),
+  args: { children: <>{breadcrumbs}<MainContainer>{fieldsWithHiddenText}</MainContainer></> },
+  play: async ({ canvasElement }) => {
+    const main = canvasElement.querySelector('[data-slot="main-container"]');
+    await expect(main.scrollHeight).toBeGreaterThan(main.clientHeight);
+    await expectShellDoesNotScroll(canvasElement);
+  },
+};
+
+/** When: the filters or the list have hidden text below the window. User sees: each column scrolls, and the title stays. */
+export const HiddenTextBesideTheFilters = {
+  globals: at('laptop_720'),
+  args: {
+    children: (
+      <>
+        {breadcrumbs}
+        <MainContainer>
+          <PageHeader header="Transactions" />
+          <FoldFilterContainer
+            columnOne={<div data-testid="filters">{fieldsWithHiddenText}</div>}
+            columnTwo={<div data-testid="records">{fieldsWithHiddenText}</div>}
+          />
+        </MainContainer>
+      </>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    for (const id of ['filters', 'records']) {
+      // Only this column has content: each one must hold its own hidden text.
+      const other = within(canvasElement).getByTestId(id === 'filters' ? 'records' : 'filters');
+      other.style.display = 'none';
+      const main = canvasElement.querySelector('[data-slot="main-container"]');
+      await expect(main.scrollHeight).toBeLessThanOrEqual(main.clientHeight);
+      await expectShellDoesNotScroll(canvasElement);
+      other.style.display = '';
+    }
+  },
+};
+
+/** When: a low window has the filters folded. User sees: the rail fits, and the page does not scroll. */
+export const FoldedFiltersInALowWindow = {
+  globals: at('desktop'),
+  decorators: [(Story) => <><style>{'[data-slot="sidebar-wrapper"] { height: 400px !important; min-height: 0 !important; }'}</style><Story /></>],
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByTestId('fold-filter-toggle'));
+    const main = canvasElement.querySelector('[data-slot="main-container"]');
+    await expect(main.getBoundingClientRect().bottom).toBeLessThanOrEqual(400);
+    await expect(main.scrollHeight).toBeLessThanOrEqual(main.clientHeight);
+  },
+};
+
 /** When: a list has no filter panel. User sees: the table fills the window in the same way. */
 export const ListWithoutFilters = {
   globals: at('desktop'),

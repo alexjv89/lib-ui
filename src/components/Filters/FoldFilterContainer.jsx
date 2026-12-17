@@ -54,8 +54,8 @@ export default function FoldFilterContainer({
   useEffect(() => {
     if (!is_mobile && is_desktop_open && applied_filters_count > previous_filters_count.current) {
       const timeout = setTimeout(() => {
-        // Apply is disabled while it loads, and then the browser drops its focus to `body` with no
-        // blur event. The focus was still in the panel.
+        // Apply is disabled while it loads, and then the browser drops its focus to `body`. The focus
+        // was still in the panel.
         const is_focus_elsewhere = document.activeElement !== document.body
           && !panel.current?.contains(document.activeElement);
         moves_focus.current = is_focus_in_panel.current && !is_focus_elsewhere;
@@ -116,7 +116,7 @@ export default function FoldFilterContainer({
               <DialogTitle>{title}</DialogTitle>
               <DialogClose className="min-h-6 rounded-sm text-sm font-semibold opacity-70 hover:opacity-100">Done</DialogClose>
             </DialogHeader>
-            <div className="flex-1 overflow-y-auto p-4">
+            <div className="relative flex-1 overflow-y-auto p-4">
               <FilterDialogContext.Provider value={true}>{columnOne}</FilterDialogContext.Provider>
             </div>
           </DialogContent>
@@ -133,9 +133,13 @@ export default function FoldFilterContainer({
       <div
         ref={panel}
         onFocus={() => { is_focus_in_panel.current = true; }}
-        onBlur={() => { is_focus_in_panel.current = false; }}
+        onBlur={(event) => {
+          // Newer Chrome sends a blur event when Apply becomes disabled. The user did not leave the panel.
+          if (!(/** @type {HTMLButtonElement} */ (event.target).disabled)) is_focus_in_panel.current = false;
+        }}
         className={cn(
-          'flex-shrink-0 transition-all duration-300 ease-in-out',
+          // relative, here and on the list: hidden `absolute` text scrolls with its column.
+          'relative flex-shrink-0 transition-all duration-300 ease-in-out',
           // Folded, the count sits on the corner of the button: a scroll box would cut it.
           is_desktop_open ? 'w-[333px] min-w-[333px] overflow-y-auto scrollbar-auto-hide' : 'w-12 min-w-12',
         )}
@@ -160,7 +164,7 @@ export default function FoldFilterContainer({
         )}
       </div>
 
-      <div className="@container/filtered flex-1 min-w-0 overflow-y-auto scrollbar-auto-hide">{columnTwo}</div>
+      <div className="@container/filtered relative flex-1 min-w-0 overflow-y-auto scrollbar-auto-hide">{columnTwo}</div>
     </div>
   );
 }

@@ -12,10 +12,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 ### Fixed
-- **`FilterTrigger`'s `onClick` type takes the click event.** An app that type-checks lib-ui's files got TS2322
-  from `FoldFilterContainer`. Only the type changes.
 
 ### Removed
+
+## [0.18.1] - 2026-12-17
+
+### Fixed
+- **`FilterTrigger`'s `onClick` type takes the click event.** An app that type-checks lib-ui's files got TS2322
+  from `FoldFilterContainer`. Only the type changes.
+- **A page no longer scrolls as a whole because of hidden text.** `MainContainer`, the two columns and the
+  phone dialog of `FoldFilterContainer`, `StatsBarContainer` and the old `Table` are now `relative`, so
+  `sr-only` text and the hidden inputs of a `Select` scroll with their own box. An `absolute` element of an
+  app in one of these boxes is now placed from that box, and not from the shell.
+- **The focus is kept after a click on Apply filter.** Newer Chrome sends a blur event when the button becomes
+  disabled, and `FoldFilterContainer` took it as the user leaving the panel.
+- **The folded filter rail fits in a low window.** `FilterTrigger` with `variant="collapsed"` has no minimum
+  height of 400px any more.
 
 ## [0.18.0] - 2026-12-17
 

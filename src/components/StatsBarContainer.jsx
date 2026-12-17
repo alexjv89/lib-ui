@@ -45,7 +45,7 @@ export default function StatsBarContainer({items=[],children}){
   }
   return (
     <div className="bg-muted/30 rounded-md px-3 py-2 border">
-      <div className="flex gap-3 overflow-x-auto scrollbar-hide">
+      <div className="relative flex gap-3 overflow-x-auto scrollbar-hide">
         {items.map((item,i)=>{
           if(item.type=='metric')
             return <Metric key={i} label={item.label} value={item.value} color={item.color}/>

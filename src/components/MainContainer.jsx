@@ -27,6 +27,7 @@ const mergeSpace = extendTailwindMerge({
  * scrolls, and its header and pager stay in the window.
  * The outer space is padding and not margin, because a scroll box cuts the focus ring of a control
  * at its edge.
+ * It is `relative`, so hidden `absolute` text in it scrolls with it and does not make the shell longer.
  * It is a scroll container at every width. On phones, where the document scrolls, a sticky element
  * inside it needs `className="max-sm:overflow-y-visible"`.
  * @param {Object} props
@@ -39,7 +40,7 @@ export default function MainContainer({ children, className }) {
     <div
       data-slot="main-container"
       className={mergeSpace(clsx(
-        "@container/main pt-2 pr-3 pb-2 pl-3 flex flex-col flex-1 min-h-0 overflow-y-auto scrollbar-auto-hide",
+        "@container/main relative pt-2 pr-3 pb-2 pl-3 flex flex-col flex-1 min-h-0 overflow-y-auto scrollbar-auto-hide",
         className
       ))}
     >

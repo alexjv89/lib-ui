@@ -49,7 +49,7 @@ export default function Table({ type = 'topHeader', borderAxis, children, size =
 		: '';
 
 	return (
-		<div className={cn('w-full overflow-auto rounded-md border', containerClassName)}>
+		<div className={cn('relative w-full overflow-auto rounded-md border', containerClassName)}>
 			<ShadcnTable
 				className={cn(
 					'bg-card',

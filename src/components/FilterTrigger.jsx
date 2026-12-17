@@ -57,7 +57,7 @@ export function FilterTrigger({
   // Desktop collapsed trigger
   if (variant === "collapsed") {
     return (
-      <div className={cn("h-full min-h-[400px] flex flex-col items-center", className)}>
+      <div className={cn("h-full flex flex-col items-center", className)}>
         <Button
           variant="outline"
           onClick={onClick}

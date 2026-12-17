@@ -174,6 +174,23 @@ export const AfterPressingApply = {
   },
 };
 
+/**
+ * When: the same with the mouse in a newer Chrome, which sends a blur event when Apply becomes disabled.
+ * User sees: the focus on the button of the folded panel.
+ */
+export const AfterClickingApplyInANewChrome = {
+  globals: at('desktop'),
+  render: (args) => <ListInAnApp {...args} />,
+  play: async ({ canvasElement }) => {
+    const apply = within(canvasElement).getByRole('button', { name: 'Apply filter' });
+    await userEvent.click(apply);
+    await waitFor(() => expect(apply).toBeDisabled());
+    apply.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    await waitForFold(canvasElement);
+    await expect(toggle(canvasElement)).toHaveFocus();
+  },
+};
+
 /** When: the user applies filters and then clicks an empty place. User sees: the panel folds, and the focus does not move. */
 export const LeavingThePanelBeforeTheFold = {
   globals: at('desktop'),
