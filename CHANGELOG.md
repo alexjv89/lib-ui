@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+## [0.18.3] - 2026-12-26
+
+### Removed
+- **`MainContainer` no longer depends on `tailwind-merge`.** The backward-compatibility layer that merged margin classes
+  over padding is removed — no app passes margin classes. Padding is now `py-2 px-3` shorthand.
+
 ## [0.18.2] - 2026-12-17
 
 ### Fixed
