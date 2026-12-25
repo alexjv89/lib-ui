@@ -1,23 +1,6 @@
 // @ts-check
 import React from 'react';
 import { clsx } from 'clsx';
-import { extendTailwindMerge } from 'tailwind-merge';
-
-// The outer space was a margin in the apps' own copies. A margin class from an app replaces the
-// padding on that side, so the space is not double.
-const mergeSpace = extendTailwindMerge({
-  extend: {
-    conflictingClassGroups: {
-      m: ['pt', 'pr', 'pb', 'pl'],
-      mx: ['pr', 'pl'],
-      my: ['pt', 'pb'],
-      mt: ['pt'],
-      mr: ['pr'],
-      mb: ['pb'],
-      ml: ['pl'],
-    },
-  },
-});
 
 /**
  * The content area of every signed-in page, below `AppBreadcrumbs` and inside `AppLayout`.
@@ -39,10 +22,10 @@ export default function MainContainer({ children, className }) {
   return (
     <div
       data-slot="main-container"
-      className={mergeSpace(clsx(
+      className={clsx(
         "@container/main relative pt-2 pr-3 pb-2 pl-3 flex flex-col flex-1 min-h-0 overflow-y-auto scrollbar-auto-hide",
         className
-      ))}
+      )}
     >
       {children}
     </div>

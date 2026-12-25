@@ -59,20 +59,6 @@ export const OnAPhone = {
   },
 };
 
-/** When: an app still changes the space with a margin class. User sees: that margin, not the sum. */
-export const WithAMarginFromTheApp = {
-  globals: DESKTOP,
-  args: { className: 'm-4' },
-  play: async ({ canvasElement }) => expect(spaceOf(canvasElement)).toEqual({ left: 16, right: 16, top: 16 }),
-};
-
-/** When: an app changes one side. User sees: the other sides keep their space. */
-export const WithOneSideFromTheApp = {
-  globals: DESKTOP,
-  args: { className: 'mt-6 overflow-hidden' },
-  play: async ({ canvasElement }) => expect(spaceOf(canvasElement)).toEqual({ left: 12, right: 12, top: 24 }),
-};
-
 /** When: an app takes the space away for a map or a canvas. User sees: content up to the edges. */
 export const WithoutSpace = {
   globals: DESKTOP,
