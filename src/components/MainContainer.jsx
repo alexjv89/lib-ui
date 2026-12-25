@@ -23,7 +23,7 @@ export default function MainContainer({ children, className }) {
     <div
       data-slot="main-container"
       className={clsx(
-        "@container/main relative pt-2 pr-3 pb-2 pl-3 flex flex-col flex-1 min-h-0 overflow-y-auto scrollbar-auto-hide",
+        "@container/main relative py-2 px-3 flex flex-col flex-1 min-h-0 overflow-y-auto scrollbar-auto-hide",
         className
       )}
     >
