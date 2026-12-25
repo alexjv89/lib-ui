@@ -1,6 +1,6 @@
 // @ts-check
 import React from 'react';
-import { clsx } from 'clsx';
+import { cn } from '../lib/utils';
 
 /**
  * The content area of every signed-in page, below `AppBreadcrumbs` and inside `AppLayout`.
@@ -22,7 +22,7 @@ export default function MainContainer({ children, className }) {
   return (
     <div
       data-slot="main-container"
-      className={clsx(
+      className={cn(
         "@container/main relative py-2 px-3 flex flex-col flex-1 min-h-0 overflow-y-auto scrollbar-auto-hide",
         className
       )}
