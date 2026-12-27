@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 ### Removed
+- **`MainContainer` no longer has `min-h-0`.** It is a scroll container (`overflow-y-auto`), so it can already be
+  shorter than its content. Pages look the same. A page that passes `overflow-visible` or `overflow-clip` from `sm`
+  up must add `min-h-0` itself.
 
 ## [0.18.3] - 2026-12-26
 
