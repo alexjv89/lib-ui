@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+
+### Changed
+
+### Fixed
+
+### Removed
+
+## [0.19.0] - 2026-12-30
+
+### Added
 - **`Table` has a working `borderAxis`,** with the seven values of Joy UI: `x` draws the lines between rows, `y`
   between columns, `both` a grid, and each also draws the outer edges on its axis; `xBetween`, `yBetween` and
   `bothBetween` draw only the lines between cells; `none` draws none. Without it a table looks as before: a frame,
