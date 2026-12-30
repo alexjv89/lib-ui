@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { cva } from "class-variance-authority"
 
@@ -17,6 +19,26 @@ const tableVariants = cva(
     }
   }
 )
+
+/**
+ * The `size` of the components/Table around a cell. The cell applies it itself, so that a class
+ * on the cell replaces the table's: a rule on the table (`[&_td]:text-sm`) would beat it.
+ * Null in a table that sets no size: the primitive below, and DataTable.
+ * @type {React.Context<'sm' | 'md' | 'lg' | null>}
+ */
+const TableSizeContext = React.createContext(/** @type {'sm' | 'md' | 'lg' | null} */ (null))
+
+/** lg is the size the parts have by default. */
+const CELL_SIZES = {
+  sm: "py-1 px-3 text-xs leading-tight",
+  md: "py-2 px-3 text-sm",
+  lg: "",
+}
+const HEAD_SIZES = {
+  sm: "h-6 py-1 px-3 text-xs leading-tight",
+  md: "h-9 py-2 px-3 text-sm",
+  lg: "",
+}
 
 /** @type {React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLTableElement> & { variant?: 'default' | 'compact' } & React.RefAttributes<HTMLTableElement>>} */
 const Table = React.forwardRef(
@@ -75,26 +97,33 @@ const TableRow = React.forwardRef(({ className, ...props }, ref) => (
 TableRow.displayName = "TableRow"
 
 /** @type {React.ForwardRefExoticComponent<React.ThHTMLAttributes<HTMLTableCellElement> & React.RefAttributes<HTMLTableCellElement>>} */
-const TableHead = React.forwardRef(({ className, ...props }, ref) => (
-  <th
-    ref={ref}
-    className={cn(
-      "h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
-      className
-    )}
-    {...props}
-  />
-))
+const TableHead = React.forwardRef(({ className, ...props }, ref) => {
+  const size = React.useContext(TableSizeContext)
+  return (
+    <th
+      ref={ref}
+      className={cn(
+        "h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        size && HEAD_SIZES[size],
+        className
+      )}
+      {...props}
+    />
+  )
+})
 TableHead.displayName = "TableHead"
 
 /** @type {React.ForwardRefExoticComponent<React.TdHTMLAttributes<HTMLTableCellElement> & React.RefAttributes<HTMLTableCellElement>>} */
-const TableCell = React.forwardRef(({ className, ...props }, ref) => (
-  <td
-    ref={ref}
-    className={cn("p-4 align-middle [&:has([role=checkbox])]:pr-0", className)}
-    {...props}
-  />
-))
+const TableCell = React.forwardRef(({ className, ...props }, ref) => {
+  const size = React.useContext(TableSizeContext)
+  return (
+    <td
+      ref={ref}
+      className={cn("p-4 align-middle [&:has([role=checkbox])]:pr-0", size && CELL_SIZES[size], className)}
+      {...props}
+    />
+  )
+})
 TableCell.displayName = "TableCell"
 
 /** @type {React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLTableCaptionElement> & React.RefAttributes<HTMLTableCaptionElement>>} */
@@ -116,5 +145,6 @@ export {
   TableRow,
   TableCell,
   TableCaption,
+  TableSizeContext,
   tableVariants,
 }

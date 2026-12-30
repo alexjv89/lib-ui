@@ -8,12 +8,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **`Table` has a working `borderAxis`,** with the seven values of Joy UI: `x` draws the lines between rows, `y`
+  between columns, `both` a grid, and each also draws the outer edges on its axis; `xBetween`, `yBetween` and
+  `bothBetween` draw only the lines between cells; `none` draws none. Without it a table looks as before: a frame,
+  and lines between rows. The prop existed and did nothing.
 
 ### Changed
+- **A class on a `TableCell` or `TableHead` replaces the size of its `Table`.** In `size="sm"` and `"md"`, a text
+  size or padding on a cell had no effect. **Look at the cells of a `Table` that have one** (`text-xs`, `py-0`):
+  they now get it. The cells of a `DataTable` do not change. A `<td>` or `<th>` written without these parts no
+  longer gets the size of the table.
+- **A `Table` inside a cell of another `Table` keeps its own size.** It took the size of the outer one.
+- `primitives/table` is a client module (`"use client"`). Its parts still work in a server component.
 
 ### Fixed
+- **A sticky `TableHeader` stays in view in a `Table` with a height limit.** `Table` had two scroll boxes, and the
+  header stuck to the inner one, which never scrolls. The header needs `sticky top-0 z-10 bg-background`, and
+  `containerClassName` a height limit.
 
 ### Removed
+- **`Table` has no `hoverRow` any more.** It only added a hand cursor: every row has the hover colour. Put a link or
+  a button in a row that does something.
 - **`MainContainer` no longer has `min-h-0`.** It is a scroll container (`overflow-y-auto`), so it can already be
   shorter than its content. Pages look the same. A page that passes `overflow-visible` or `overflow-clip` from `sm`
   up must add `min-h-0` itself.
