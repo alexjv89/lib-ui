@@ -105,3 +105,4 @@ Prototype checked in Chromium, Firefox and WebKit, light and dark: all values, m
 
 - `src/components/Table.jsx` - the T0 wrapper
 - `src/primitives/table.jsx` - the parts
+- `docs/decisions/0002-t0-table-stays-and-its-cells-win.md` - the settled decisions
