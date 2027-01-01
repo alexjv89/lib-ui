@@ -1,6 +1,6 @@
 # T0 `Table` improvements
 
-## Status: IN PROGRESS (~60%): lib-ui 0.19.0 released; the apps move to it next
+## Status: COMPLETE
 ## Priority: P3: cosmetic today; cell classes are silently ignored in 4 apps
 ## Project: platform
 
@@ -95,11 +95,16 @@ Prototype checked in Chromium, Firefox and WebKit, light and dark: all values, m
 - [x] Release 0.19.0 (`docs/guides/release.md`)
 - [x] Remove the temporary files
 
-### Phase 3: apps 🔄
-- [ ] design-standards: correct the `Table` row in component-status, document `borderAxis`
-- [ ] tne: remove `py-0`
-- [ ] mdm: remove `text-sm` from From and To
-- [ ] Update lib-ui in ledger, statements, mdm and tne; compare the affected pages before and after
+### Phase 3: apps ✅ (2027-01-01)
+- [x] ledger, statements, mdm and tne: deployed, compared before and after. tne: `py-0` removed; mdm: `text-sm` removed from From and To
+- [x] design-standards: `Table` is ready in component-status, and the DataTable page has a section on the static table and `borderAxis`
+- [x] app-template
+- [x] 14 repos with no visible change, deployed: documents, mail, snapshots, tally, txn, vendors, console, finopsbricks.com and internalops.ai; InternalOps console, recordings and timelog; assemblyline.sh and its orchestrator
+- [x] 4 repos that do not deploy on a push: lib-tally-mirror, control-room, fob-watch and tally-sync. control-room and fob-watch users get it with their next release
+
+Not updated: assistant, billing, chat and orchestrator.finopsbricks.com. They were sunset on 2026-12-16 and their repos are archived.
+
+Left for the DataTable review: `DataTable` still ignores a cell's own text size and padding (Gap 1).
 
 ## Related Files
 
